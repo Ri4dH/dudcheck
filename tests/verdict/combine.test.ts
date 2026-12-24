@@ -20,7 +20,7 @@ const dearer = (model: string) => evidence(model, [1.05, 1.2]);
 const unclear = (model: string) => evidence(model, [0.8, 1.2]);
 
 describe("judgePlugin", () => {
-  const untested = [{ model: null, modelMatch: null, verdict: "UNTESTED", deciding: [] }];
+  const untested = [{ model: null, modelMatch: null, verdict: "UNTESTED", conditions: [], deciding: [] }];
 
   it.each([["known", OPUS], ["unknown", undefined]])(
     "is UNTESTED with no evidence, or only placebo evidence, when the model is %s",
@@ -35,7 +35,7 @@ describe("judgePlugin", () => {
     const placebo: VerdictInput = { ...cheaper(OPUS), comparator: "placebo" };
     const none = dearer(OPUS);
     expect(judgePlugin([placebo, none], OPUS)).toEqual([
-      { model: OPUS, modelMatch: "exact", verdict: "COSTS MORE", deciding: [none] },
+      { model: OPUS, modelMatch: "exact", verdict: "COSTS MORE", conditions: [], deciding: [none] },
     ]);
   });
 
@@ -44,7 +44,7 @@ describe("judgePlugin", () => {
       const exact = dearer(OPUS);
       const others = [cheaper("claude-sonnet-5"), cheaper("claude-opus-5")];
       expect(judgePlugin([...others, exact], OPUS)).toEqual([
-        { model: OPUS, modelMatch: "exact", verdict: "COSTS MORE", deciding: [exact] },
+        { model: OPUS, modelMatch: "exact", verdict: "COSTS MORE", conditions: [], deciding: [exact] },
       ]);
     });
 
@@ -57,7 +57,7 @@ describe("judgePlugin", () => {
     it("ignores UNCLEAR results when a clearer one exists", () => {
       const clear = dearer(OPUS);
       expect(judgePlugin([unclear(OPUS), clear], OPUS)).toMatchObject([
-        { verdict: "COSTS MORE", deciding: [clear] },
+        { verdict: "COSTS MORE", conditions: [], deciding: [clear] },
       ]);
     });
 
@@ -65,7 +65,7 @@ describe("judgePlugin", () => {
       const a = cheaper(OPUS);
       const b = dearer(OPUS);
       expect(judgePlugin([a, unclear(OPUS), b], OPUS)).toEqual([
-        { model: OPUS, modelMatch: "exact", verdict: "CONFLICTING", deciding: [a, b] },
+        { model: OPUS, modelMatch: "exact", verdict: "CONFLICTING", conditions: [], deciding: [a, b] },
       ]);
     });
   });
@@ -76,9 +76,9 @@ describe("judgePlugin", () => {
       const haiku = unclear("claude-haiku-5-5");
       const opus = dearer("claude-opus-5");
       expect(judgePlugin([sonnet, haiku, opus], OPUS)).toEqual([
-        { model: "claude-opus-5", modelMatch: "family", verdict: "COSTS MORE", deciding: [opus] },
-        { model: "claude-haiku-5-5", modelMatch: "other", verdict: "UNCLEAR", deciding: [haiku] },
-        { model: "claude-sonnet-5", modelMatch: "other", verdict: "HELPS", deciding: [sonnet] },
+        { model: "claude-opus-5", modelMatch: "family", verdict: "COSTS MORE", conditions: [], deciding: [opus] },
+        { model: "claude-haiku-5-5", modelMatch: "other", verdict: "UNCLEAR", conditions: [], deciding: [haiku] },
+        { model: "claude-sonnet-5", modelMatch: "other", verdict: "HELPS", conditions: [], deciding: [sonnet] },
       ]);
     });
 
@@ -96,15 +96,15 @@ describe("judgePlugin", () => {
       const sonnet = cheaper("claude-sonnet-5");
       const opus = dearer(OPUS);
       expect(judgePlugin([sonnet, opus])).toEqual([
-        { model: OPUS, modelMatch: null, verdict: "COSTS MORE", deciding: [opus] },
-        { model: "claude-sonnet-5", modelMatch: null, verdict: "HELPS", deciding: [sonnet] },
+        { model: OPUS, modelMatch: null, verdict: "COSTS MORE", conditions: [], deciding: [opus] },
+        { model: "claude-sonnet-5", modelMatch: null, verdict: "HELPS", conditions: [], deciding: [sonnet] },
       ]);
     });
 
     it("is CONFLICTING only for the model whose clear results disagree", () => {
       const list = [cheaper(OPUS), cheaper("claude-sonnet-5"), dearer(OPUS)];
       expect(judgePlugin(list)).toMatchObject([
-        { model: OPUS, verdict: "CONFLICTING", deciding: [list[0], list[2]] },
+        { model: OPUS, verdict: "CONFLICTING", conditions: [], deciding: [list[0], list[2]] },
         { model: "claude-sonnet-5", verdict: "HELPS" },
       ]);
     });
@@ -122,6 +122,34 @@ describe("judgePlugin", () => {
     const reversed = [...list].reverse();
     expect(judgePlugin(reversed)).toEqual(judgePlugin(list));
     expect(judgePlugin(reversed, OPUS)).toEqual(judgePlugin(list, OPUS));
+  });
+});
+
+describe("conditions", () => {
+  const limited = (item: VerdictInput, condition: string): VerdictInput => ({ ...item, condition });
+
+  it("come with the verdict they limit, once each", () => {
+    const a = limited(dearer(OPUS), "made-up mode only");
+    const b = limited(dearer(OPUS), "another limit");
+    expect(judgePlugin([a, b, a, dearer(OPUS)], OPUS)).toMatchObject([
+      { verdict: "COSTS MORE", conditions: ["another limit", "made-up mode only"] },
+    ]);
+  });
+
+  it("come with UNCLEAR and CONFLICTING too", () => {
+    const a = limited(cheaper(OPUS), "made-up mode only");
+    expect(judgePlugin([limited(unclear(OPUS), "made-up mode only")])).toMatchObject([
+      { verdict: "UNCLEAR", conditions: ["made-up mode only"] },
+    ]);
+    expect(judgePlugin([a, dearer(OPUS)])).toMatchObject([
+      { verdict: "CONFLICTING", conditions: ["made-up mode only"] },
+    ]);
+  });
+
+  it("are left out when their evidence didn't decide the verdict", () => {
+    const placebo: VerdictInput = { ...cheaper(OPUS), comparator: "placebo", condition: "x" };
+    const list = [placebo, limited(unclear(OPUS), "y"), dearer(OPUS)];
+    expect(judgePlugin(list, OPUS)).toMatchObject([{ verdict: "COSTS MORE", conditions: [] }]);
   });
 });
 

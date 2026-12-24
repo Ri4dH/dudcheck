@@ -124,6 +124,18 @@ describe("validateData", () => {
     expect(problems[0]).toMatch(message);
   });
 
+  it("reports a plugin that one entry tested and another says wasn't", () => {
+    const problems = problemsAfter((dir) => {
+      const notTested = {
+        pluginNames: ["ponytail"],
+        repos: ["someone/other", "dietrichgebert/ponytail"],
+        reason: "Made up.",
+      };
+      put(dir, "plugins/someone--other.json", { ...secondPlugin(), notTested });
+    });
+    expect(problems.join("\n")).toMatch(/"ponytail" of dietrichgebert\/ponytail is also claimed/);
+  });
+
   it("allows the same plugin name in different repos", () => {
     expect(
       problemsAfter((dir) => {

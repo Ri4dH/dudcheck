@@ -65,4 +65,16 @@ describe("the data in data/", () => {
     expect(notice).toContain("Permission is hereby granted, free of charge");
   });
 
+  it("says which of the study's own verdicts depend on that price", () => {
+    const flagged = seed.filter(({ notes }) => notes.join(" ").includes("the study's own verdict would"));
+    expect(flagged.map(({ pluginId, comparator }) => [pluginId, comparator])).toEqual([
+      ["addyosmani--agent-skills", "placebo"],
+      ["ayghri--i-have-adhd", "placebo"],
+      ["dietrichgebert--ponytail", "placebo"],
+    ]);
+  });
+
+  it("says in every file of the study how it priced cache writes", () => {
+    for (const { notes } of seed) expect(notes.join(" ")).toContain("priced cache writes at $5");
+  });
 });

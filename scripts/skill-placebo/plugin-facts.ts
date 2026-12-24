@@ -1,3 +1,5 @@
+import type { PluginEntry } from "../../src/evidence/schemas.js";
+
 /**
  * What we confirmed by hand about each plugin skill-placebo tested, by the study's own skill id.
  *
@@ -16,6 +18,10 @@ export interface PluginFacts {
   /** `contentHash()` of the SKILL.md, only if that one file is all that was tested. */
   contentHashes: string[];
   contentHashReason: string;
+  /** What limits who the results apply to. Shown next to every verdict. */
+  condition?: string;
+  /** Plugins of the repo that the study passed over for something else, and why. */
+  notTested?: NonNullable<PluginEntry["notTested"]>;
   /** `version` in the plugin manifest at the tested commit. */
   testedVersion: string | null;
   commit: string;
@@ -23,6 +29,11 @@ export interface PluginFacts {
   confirmedFrom: string[];
   /** What a reader needs to know about how this plugin was tested. */
   notes: string[];
+  /**
+   * How the study's own verdict changes with the cache write price in `CACHE_PRICE_NOTE`: its
+   * method and seed, which reproduce its published values exactly, run on the recorded costs.
+   */
+  placeboNote?: string;
 }
 
 export const PLUGIN_FACTS: Readonly<Record<string, PluginFacts>> = {
@@ -38,6 +49,8 @@ export const PLUGIN_FACTS: Readonly<Record<string, PluginFacts>> = {
       "https://github.com/addyosmani/agent-skills/blob/2686b620fc1fed2e8f60c704839c766b8594c6b6/.claude-plugin/plugin.json",
       "https://github.com/addyosmani/agent-skills/blob/2686b620fc1fed2e8f60c704839c766b8594c6b6/.claude-plugin/marketplace.json",
     ],
+    placeboNote:
+      "With the recorded costs, the study's own verdict would be \"no better than placebo\" (adjusted p = 0.066 instead of 0.049).",
     notes: [],
   },
   caveman: {
@@ -76,6 +89,7 @@ export const PLUGIN_FACTS: Readonly<Record<string, PluginFacts>> = {
     contentHashes: [],
     contentHashReason:
       "The one SKILL.md was tested together with the plugin's SessionStart hook, which loads it in every session. On its own it only loads when used, so it isn't the same item.",
+    condition: "always-on mode only",
     testedVersion: "0.3.0",
     commit: "839872f9d1cd634fed642b4589ce7226199cc15f",
     confirmedFrom: [
@@ -84,6 +98,8 @@ export const PLUGIN_FACTS: Readonly<Record<string, PluginFacts>> = {
       "https://github.com/ayghri/i-have-adhd/blob/839872f9d1cd634fed642b4589ce7226199cc15f/INSTALL.md#L149-L161",
       "https://github.com/ayghri/i-have-adhd/blob/839872f9d1cd634fed642b4589ce7226199cc15f/hooks/hooks.json",
     ],
+    placeboNote:
+      "With the recorded costs, the study's own verdict would be \"beats placebo\" (adjusted p = 0.045 instead of 0.095).",
     notes: [
       "Tested with the optional always-on flag set (~/.claude/.i-have-adhd-always). Without it, the rules only load when you use /i-have-adhd.",
       "In 2 of this plugin's 30 runs, the agent's last message had a question and a scripted reply told it to go ahead. The same rule applied to every arm.",
@@ -95,6 +111,12 @@ export const PLUGIN_FACTS: Readonly<Record<string, PluginFacts>> = {
     contentHashes: [],
     contentHashReason:
       "CLAUDE.md was tested, not skills/karpathy-guidelines/SKILL.md.",
+    notTested: {
+      pluginNames: ["andrej-karpathy-skills"],
+      // The README still gives the old address. GitHub redirected it here on 2026-12-24.
+      repos: ["multica-ai/andrej-karpathy-skills", "forrestchang/andrej-karpathy-skills"],
+      reason: "The study tested the repo's CLAUDE.md, not the plugin.",
+    },
     testedVersion: null,
     commit: "2c606141936f1eeef17fa3043a72095b4765b9c2",
     confirmedFrom: [
@@ -149,6 +171,8 @@ export const PLUGIN_FACTS: Readonly<Record<string, PluginFacts>> = {
       "https://github.com/DietrichGebert/ponytail/blob/e3ba2aa6f1e6f0bc4d69eb09c9f0d0a93af56156/.claude-plugin/plugin.json",
       "https://github.com/DietrichGebert/ponytail/blob/e3ba2aa6f1e6f0bc4d69eb09c9f0d0a93af56156/.claude-plugin/marketplace.json",
     ],
+    placeboNote:
+      "With the recorded costs, the study's own verdict would be \"no better than placebo\" (adjusted p = 0.095 instead of 0.049).",
     notes: [
       "In 1 of this plugin's 30 runs, the agent's last message had a question and a scripted reply told it to go ahead. The same rule applied to every arm.",
     ],

@@ -2,6 +2,14 @@ import type { DiscoveredPlugin } from "../discovery/types.js";
 import type { Evidence, PluginEntry } from "../evidence/schemas.js";
 import type { Match, VersionComparison } from "./types.js";
 
+/** How to say each comparison. */
+export const VERSION_TEXT: Readonly<Record<VersionComparison, string>> = {
+  same: "same commit",
+  "same-version": "same version, commit unknown",
+  different: "different version or commit",
+  unknown: "version can't be compared",
+};
+
 /** Matches one installed plugin or skill to the database. See "Identity" in architecture.md. */
 export function matchPlugin(plugin: DiscoveredPlugin, entries: readonly PluginEntry[]): Match {
   const exact = idsOf(entries.filter((entry) => isExact(plugin, entry)));
@@ -9,6 +17,11 @@ export function matchPlugin(plugin: DiscoveredPlugin, entries: readonly PluginEn
   if (only !== undefined && others.length === 0) return { kind: "exact", pluginId: only };
   // If several entries fit equally well, choosing one would be a guess.
   if (exact.length > 0) return { kind: "possible", pluginIds: exact };
+
+  const [passedOver, ...more] = entries.filter((entry) => isNotTested(plugin, entry));
+  if (passedOver?.notTested !== undefined && more.length === 0) {
+    return { kind: "not-tested", pluginId: passedOver.id, reason: passedOver.notTested.reason };
+  }
 
   const possible = idsOf(entries.filter((entry) => sharesName(plugin, entry)));
   return possible.length > 0 ? { kind: "possible", pluginIds: possible } : { kind: "none" };
@@ -20,15 +33,27 @@ function isExact(plugin: DiscoveredPlugin, entry: PluginEntry): boolean {
   if (plugin.kind === "skill") {
     return plugin.contentHash !== undefined && entry.contentHashes.includes(plugin.contentHash);
   }
-  // A marketplace chooses the name it lists a plugin under. The plugin's own name is what counts.
   return (
     plugin.sourceRepo?.toLowerCase() === entry.repo.toLowerCase() &&
-    entry.pluginNames.includes(plugin.manifestName ?? plugin.name)
+    entry.pluginNames.includes(ownName(plugin))
+  );
+}
+
+/** A marketplace chooses the name it lists a plugin under. The plugin's own name is what counts. */
+const ownName = (plugin: DiscoveredPlugin) => plugin.manifestName ?? plugin.name;
+
+function isNotTested(plugin: DiscoveredPlugin, { notTested }: PluginEntry): boolean {
+  if (plugin.kind === "skill" || plugin.sourceRepo === undefined) return false;
+  return (
+    notTested !== undefined &&
+    notTested.repos.includes(plugin.sourceRepo.toLowerCase()) &&
+    notTested.pluginNames.includes(ownName(plugin))
   );
 }
 
 function sharesName(plugin: DiscoveredPlugin, entry: PluginEntry): boolean {
-  const known = [entry.name, ...entry.pluginNames].map((name) => name.toLowerCase());
+  const names = [entry.name, ...entry.pluginNames, ...(entry.notTested?.pluginNames ?? [])];
+  const known = names.map((name) => name.toLowerCase());
   return [plugin.name, plugin.manifestName].some(
     (name) => name !== undefined && known.includes(name.toLowerCase()),
   );
@@ -58,7 +83,7 @@ export function compareVersion(
   if (installed.version === undefined || subject.version === null) return "unknown";
   const installedVersion = withoutPrefix(installed.version);
   const testedVersion = withoutPrefix(subject.version);
-  if (installedVersion === testedVersion) return "same";
+  if (installedVersion === testedVersion) return "same-version";
   // A name or a checksum can't be compared with a number.
   const numbered = /^\d+(\.\d+)+/;
   const comparable = numbered.test(installedVersion) && numbered.test(testedVersion);

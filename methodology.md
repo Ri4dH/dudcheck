@@ -47,6 +47,10 @@ Rules 5 and 6 can fire when pass rate wasn't measured. The text must then say "p
 
 Results do change with the model and setup. JetBrains measured ponytail at about 10% cheaper on Sonnet 5 with the plugin forced on, while skill-placebo couldn't detect a saving on Opus 5.5 with it installed normally.
 
+## Conditions
+
+Some results only apply to part of a plugin's users, for example because the study switched on an optional mode. The evidence then has a `condition`. It doesn't change the verdict, but **every place that shows the verdict must show the condition next to it**: the terminal, `--json`, the website, badges and shared cards. If several pieces of evidence decide a verdict, show each different condition once.
+
 ## Pooling trials (version 2)
 
 Only pool trials with the same protocol version, task hash, exact model id and plugin commit.

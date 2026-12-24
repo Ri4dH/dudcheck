@@ -7,7 +7,7 @@ Licenses of the sources our evidence files copy from.
 - Source: <https://github.com/simonether/skill-placebo>, commit `caeb74c060f5c9523d101abc926b5a309f85d693` (v0.1.1).
 - Taken from it: the measured numbers and setup in every file here whose name starts with `skill-placebo-v0.1.1--`, from `results/main/claude-code.json`, `skills.lock.json` (the tested plugins' commits) and `METHOD.md` (the effort level).
 - Not from it: `subject.version`, which comes from each plugin's own manifest at the tested commit.
-- Changed: numbers are rounded, and the layout is ours. The `notes` summarise limits the study states and quote its verdicts. dudcheck's own verdicts aren't the study's; they are calculated from the numbers.
+- Changed: numbers are rounded, and the layout is ours. The `notes` summarise limits the study states and quote its verdicts, and one gives our own finding about its cache write price. dudcheck's own verdicts aren't the study's; they are calculated from the numbers.
 
 ```
 MIT License

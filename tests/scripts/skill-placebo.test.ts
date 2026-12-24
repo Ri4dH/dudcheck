@@ -76,6 +76,28 @@ describe("convertStudy", () => {
     expect(placebo?.notes.join(" ")).toContain('"no better than placebo"');
   });
 
+  it("adds a condition or a plugin that wasn't tested only when the facts have one", () => {
+    const facts = factsFixture();
+    const reason = "Something else was tested.";
+    Object.assign(facts["alpha"] ?? {}, { condition: "made-up mode only" });
+    Object.assign(facts["beta"] ?? {}, {
+      notTested: { pluginNames: ["beta"], repos: ["some-owner/beta.repo"], reason },
+    });
+    const { plugins, evidence } = convertStudy({
+      results: resultsFixture(),
+      lock: lockFixture(),
+      facts,
+    });
+    expect(evidence.map(({ condition }) => condition)).toEqual([
+      "made-up mode only",
+      "made-up mode only",
+      undefined,
+      undefined,
+    ]);
+    expect(plugins.map(({ notTested }) => notTested?.reason)).toEqual([undefined, reason]);
+    expect(Object.keys(plugins[0] ?? {})).not.toContain("notTested");
+  });
+
   it("never writes -0", () => {
     const { evidence } = convertWith(({ pass_vs_baseline: pass }) => {
       Object.assign(pass, { pass_arm: 0.8666666666666667, diff_pp: -0, diff_ci_pp: [-10, -0] });

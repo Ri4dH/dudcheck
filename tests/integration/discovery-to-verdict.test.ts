@@ -98,9 +98,12 @@ describe("sharing only a name", () => {
 describe("a marketplace that lists plugins from other repos", () => {
   it("matches on the plugin's own repo", async () => {
     const home = fakeHome();
-    const source = { source: "url", url: "https://github.com/JuliusBrussee/caveman.git" };
+    // The shape Claude Code 2.1.346 records for a plugin from the official marketplace.
+    const sha = "a".repeat(40);
+    const source = { source: "url", url: "https://github.com/JuliusBrussee/caveman.git", sha };
+    const record = { gitCommitSha: sha, entryDeclarations: { strict: true, sourceIsExternal: true } };
     install(home, [
-      { name: "caveman", marketplace: "made-up-market", repo: "made-up-owner/market", source },
+      { name: "caveman", marketplace: "made-up-market", repo: "made-up-owner/market", source, record },
     ]);
     expect(look(await discoverOne(home))).toMatchObject({
       match: { kind: "exact", pluginId: "juliusbrussee--caveman" },
@@ -121,6 +124,36 @@ describe("a marketplace that lists plugins from other repos", () => {
   });
 });
 
+describe("karpathy, where the study tested another file", () => {
+  // Its README still gives the old address, which GitHub redirects.
+  it.each(["multica-ai", "forrestchang"])("from %s is untested, with the reason", async (owner) => {
+    const home = fakeHome();
+    const name = "andrej-karpathy-skills";
+    install(home, [{ name, marketplace: "karpathy-skills", repo: `${owner}/${name}` }]);
+    expect(look(await discoverOne(home))).toEqual({
+      match: {
+        kind: "not-tested",
+        pluginId: "multica-ai--andrej-karpathy-skills",
+        reason: "The study tested the repo's CLAUDE.md, not the plugin.",
+      },
+      evidence: [],
+      verdicts: ["UNTESTED"],
+    });
+  });
+});
+
+it("shows the condition of i-have-adhd's verdict", () => {
+  const evidence = data.evidence.filter(({ pluginId }) => pluginId === "ayghri--i-have-adhd");
+  expect(evidence.map(({ condition }) => condition)).toEqual([
+    "always-on mode only",
+    "always-on mode only",
+  ]);
+  expect(judgePlugin(evidence, MODEL)).toMatchObject([
+    { verdict: "UNCLEAR", conditions: ["always-on mode only"] },
+  ]);
+  expect(data.evidence.filter(({ condition }) => condition !== undefined)).toHaveLength(2);
+});
+
 it("compares the installed copy with the tested one", async () => {
   const tested = data.evidence.find(({ pluginId }) => pluginId === "juliusbrussee--caveman");
   if (tested?.subject.version == null) throw new Error("caveman has no tested version");
@@ -134,6 +167,7 @@ it("compares the installed copy with the tested one", async () => {
   };
   expect(await compare({ version, gitCommitSha: commit })).toBe("same");
   expect(await compare({ version, gitCommitSha: "0".repeat(40) })).toBe("different");
+  expect(await compare({ version })).toBe("same-version");
   expect(await compare({ version: "0.0.1" })).toBe("different");
   expect(await compare({ version: "unknown" })).toBe("unknown");
 });

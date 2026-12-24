@@ -80,10 +80,11 @@ export interface DiscoveryResult {
 
 export type Match =
   | { kind: "exact"; pluginId: string }
+  | { kind: "not-tested"; pluginId: string; reason: string }
   | { kind: "possible"; pluginIds: string[] }
   | { kind: "none" };
 
-export type VersionComparison = "same" | "different" | "unknown";
+export type VersionComparison = "same" | "same-version" | "different" | "unknown";
 
 export interface IndexStore {
   load(opts: { offline: boolean }): Promise<EvidenceIndex>;
@@ -109,6 +110,15 @@ These files are internal to Claude Code and can change. So:
 - Don't use `claude plugin list --json` for now ([docs](https://code.claude.com/docs/en/plugins/cli-reference.md#plugin-list)). It has no commit, source repo or plain skills, and running `claude` can make its own network requests, which [security.md](security.md) rules out for `scan`.
 - Read only. Never modify anything under the base folder.
 
+## Settings (milestone 5)
+
+`scan` needs two values from Claude Code's settings files: `model`, and `enabledPlugins`, which maps `name@marketplace` to `true` or `false`. The files are `settings.json` in the base folder, and `.claude/settings.json` and `.claude/settings.local.json` in the project. Confirm the order of precedence, and any administrator settings, in the official docs.
+
+- These files can hold secrets. Take only those two values. Never print, cache or log anything else.
+- Never pass on an error from `JSON.parse`, because it can quote the file. Say only which file couldn't be read. `readJson()` already does this.
+- A plugin set to `false` stays in the list, marked "(disabled)".
+- If the settings can't be read, leave out the label. Don't guess.
+
 ## Identity
 
 A wrong match is worse than no match.
@@ -118,9 +128,11 @@ A wrong match is worse than no match.
 3. **Possible:** only the name matches, or several entries fit equally well. Show "might be X" and don't show a verdict.
 4. **None:** `UNTESTED`.
 
+Check one more case before "possible". **Not tested:** the plugin comes from an entry's repo, but the study tested something else there (`notTested` in [data-format.md](data-format.md)). Show `UNTESTED` with the reason, never "might be".
+
 Get evidence only through `evidenceFor()`, which returns nothing unless the match is exact.
 
-Keep the installed version and commit. If the evidence is for a different version, or the version can't be compared, say so.
+Keep the installed version and commit. `compareVersion()` gives `same` only for the same commit. If the version is the same but no commit was recorded, it gives `same-version`: show the verdict and say "same version, commit unknown", because authors can change code without changing the version. If the evidence is for a different version, or the version can't be compared, say so.
 
 ## Index loading
 

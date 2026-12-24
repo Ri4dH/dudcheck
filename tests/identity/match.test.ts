@@ -6,7 +6,7 @@ import {
   type PluginEntry,
   pluginFileSchema,
 } from "../../src/evidence/schemas.js";
-import { compareVersion, evidenceFor, matchPlugin } from "../../src/identity/match.js";
+import { compareVersion, evidenceFor, matchPlugin, VERSION_TEXT } from "../../src/identity/match.js";
 import type { Match } from "../../src/identity/types.js";
 import { judgePlugin } from "../../src/verdict/combine.js";
 import { evidenceExample, pluginExample } from "../fixtures/examples.js";
@@ -211,9 +211,57 @@ describe("evidenceFor", () => {
     expect(found).toEqual([]);
     for (const model of [undefined, "claude-opus-5-5"]) {
       expect(judgePlugin(found, model)).toEqual([
-        { model: null, modelMatch: null, verdict: "UNTESTED", deciding: [] },
+        { model: null, modelMatch: null, verdict: "UNTESTED", conditions: [], deciding: [] },
       ]);
     }
+  });
+});
+
+describe("a plugin the study didn't test", () => {
+  const reason = "The study tested a made-up file, not the plugin.";
+  const REPOS = ["author/tool", "old-author/tool"];
+  const TESTED_ELSEWHERE = entry("author--tool", {
+    pluginNames: [],
+    notTested: { pluginNames: ["tool"], repos: REPOS, reason },
+  });
+  const from = (sourceRepo: string, change: object = {}) =>
+    ({ name: "tool", kind: "plugin", scope: "user", sourceRepo, ...change }) as const;
+
+  it.each(["author/tool", "Author/Tool", "old-author/tool"])("says why, from %s", (repo) => {
+    const match = matchPlugin(from(repo), [TESTED_ELSEWHERE]);
+    expect(match).toEqual({ kind: "not-tested", pluginId: "author--tool", reason });
+    const found = evidenceFor(match, [evidence("author--tool")]);
+    expect(judgePlugin(found)).toMatchObject([{ verdict: "UNTESTED" }]);
+  });
+
+  it("goes by the plugin's own name", () => {
+    const renamed = from("author/tool", { name: "alias", manifestName: "tool" });
+    expect(matchPlugin(renamed, [TESTED_ELSEWHERE]).kind).toBe("not-tested");
+    const other = from("author/tool", { manifestName: "other" });
+    expect(matchPlugin(other, [TESTED_ELSEWHERE]).kind).toBe("possible");
+  });
+
+  it("is only a possible match from another repo, or as a skill", () => {
+    const possible = { kind: "possible", pluginIds: ["author--tool"] };
+    expect(matchPlugin(from("someone/tool"), [TESTED_ELSEWHERE])).toEqual(possible);
+    expect(matchPlugin(from("author/tool", { kind: "skill" }), [TESTED_ELSEWHERE])).toEqual(
+      possible,
+    );
+  });
+
+  it("doesn't hide an exact match", () => {
+    const exact = entry("author--tool--b", { repo: "author/tool", pluginNames: ["tool"] });
+    expect(matchPlugin(from("author/tool"), [TESTED_ELSEWHERE, exact])).toEqual({
+      kind: "exact",
+      pluginId: "author--tool--b",
+    });
+  });
+});
+
+describe("VERSION_TEXT", () => {
+  it("doesn't claim more than is known", () => {
+    expect(VERSION_TEXT["same-version"]).toBe("same version, commit unknown");
+    expect(new Set(Object.values(VERSION_TEXT)).size).toBe(4);
   });
 });
 
@@ -229,10 +277,10 @@ describe("compareVersion", () => {
     [{ commit: OTHER, version: "1.0.0" }, "1.0.0", "different"],
     [{ commit: OTHER.slice(0, 12) }, null, "different"],
     // Without one, the versions do.
-    [{ version: "1.0.0" }, "1.0.0", "same"],
-    [{ version: "v1.0.0" }, "1.0.0", "same"],
+    [{ version: "1.0.0" }, "1.0.0", "same-version"],
+    [{ version: "v1.0.0" }, "1.0.0", "same-version"],
     [{ version: "1.0.1" }, "1.0.0", "different"],
-    [{ version: "spring" }, "spring", "same"],
+    [{ version: "spring" }, "spring", "same-version"],
     // Not comparable.
     [{ version: "1.0.0" }, null, "unknown"],
     [{ version: "spring" }, "1.0.0", "unknown"],

@@ -24,8 +24,10 @@ These intervals aren't adjusted for testing nine skills, so one of the closer ca
 
 Two of the nine weren't tested the way most people have them installed. The evidence files say so in `notes`:
 
-- **karpathy** was the repo's `CLAUDE.md`, not the plugin. Its entry has no `pluginNames`, so an installed copy of the plugin is only a possible match and gets no verdict.
-- **i-have-adhd** ran with its optional always-on flag. By default its rules load only when used.
+- **karpathy** was the repo's `CLAUDE.md`, not the plugin. Its entry has no `pluginNames`, and `notTested` gives the reason, so people with the plugin see `UNTESTED`.
+- **i-have-adhd** ran with its optional always-on flag. By default its rules load only when used. Both files have the condition "always-on mode only".
+
+**Cache write prices.** The study priced cache writes at $5 per million tokens, the 5-minute rate, but ran on a Claude subscription, where Claude Code uses the 1-hour cache by default. The costs it recorded match the $8 rate in 444 of 450 runs. Recalculated from those costs, no ratio moves by more than 0.04 and no verdict of ours changes. Three of the study's own placebo verdicts are close enough to change: ponytail and agent-skills would no longer beat placebo, and i-have-adhd would. We keep the published numbers, and every file has a note.
 
 **Against placebo**, their published verdicts: ponytail and agent-skills beat placebo on cost; planning-with-files did worse on pass rate (80% against 100%); the other six were no better. Import these as separate files with `comparator: "placebo"`.
 

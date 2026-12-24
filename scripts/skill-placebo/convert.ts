@@ -38,9 +38,21 @@ export interface ConvertedStudy {
   evidence: Evidence[];
 }
 
+/**
+ * Our own finding, checked on 2026-12-24. The study's price is in src/skill_placebo/collect.py. The
+ * recorded cost is `cost_usd` in each result.json in results/main/claude-code/trials. Official prices:
+ * https://platform.claude.com/docs/en/about-claude/pricing. All 18 ratios and their intervals were
+ * recalculated from `cost_usd` with the study's method: none moved to another side of 1.
+ */
+const CACHE_PRICE_NOTE =
+  "The study priced cache writes at $5 per million tokens, the 5-minute cache rate. The costs " +
+  "Claude Code recorded match $8, the 1-hour rate, in 444 of its 450 runs. By our calculation, " +
+  "using them would move this study's cost ratios by at most 0.04 and change no dudcheck verdict.";
+
 // Limits the study states itself: README.md "Limits", METHOD.md sections 1, 5, 9 and 13.
 const NOTES = [
   "Costs are estimates from token counts at list prices, not billed amounts.",
+  CACHE_PRICE_NOTE,
   "Most tasks were at the pass-rate ceiling, so small differences in pass rate are hard to detect.",
   "Tasks take minutes. Benefits over long sessions weren't measured.",
 ];
@@ -88,6 +100,7 @@ function toPlugin({ id, repo }: LockedSkill, facts: PluginFacts): PluginEntry {
     contentHashes: facts.contentHashes,
     homepage: `https://github.com/${repo}`,
     authorReply: null,
+    ...(facts.notTested && { notTested: facts.notTested }),
   } satisfies PluginEntry);
 }
 
@@ -124,6 +137,7 @@ function toEvidence(
       activation: "installed-as-documented",
     },
     comparator,
+    ...(facts.condition !== undefined && { condition: facts.condition }),
     sample,
     cost,
     pass,
@@ -160,6 +174,7 @@ export function convertStudy({ results, lock, facts }: StudyInput): ConvertedStu
         ...own.notes,
         ...notesPlacebo(placebo.verdict),
         ...NOTES,
+        ...(own.placeboNote === undefined ? [] : [own.placeboNote]),
       ]),
     ];
     return { plugin, evidence };

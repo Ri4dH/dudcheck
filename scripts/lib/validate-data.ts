@@ -155,6 +155,11 @@ function checkPlugins(plugins: Loaded<PluginEntry>[], report: Report): void {
       const key = `name ${value.repo} ${name.toLowerCase()}`;
       claim(file, key, `plugin name "${name}" of ${value.repo}`);
     }
+    for (const name of value.notTested?.pluginNames ?? []) {
+      for (const repo of value.notTested?.repos ?? []) {
+        claim(file, `name ${repo} ${name.toLowerCase()}`, `plugin name "${name}" of ${repo}`);
+      }
+    }
     for (const hash of value.contentHashes) claim(file, `hash ${hash}`, `content hash "${hash}"`);
   }
 }
