@@ -1,5 +1,7 @@
 node_modules/
 dist/
+build/
+/index.json
 coverage/
 .env*
 .DS_Store

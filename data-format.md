@@ -69,6 +69,8 @@ One comparison from one published study. The numbers here are real.
 | `pass.diffPp` | Plugin minus comparator, in percentage points |
 | `cost`, `pass` | `null` if not measured. An interval is `null` if not published. Never estimate one |
 
+Ratios and pass rates have at most 3 decimals and percentage points at most 1, as in the example. Importers round the source's own numbers to that, and must stop if rounding would change a verdict.
+
 ## `data/trials/<plugin-id>/<uuid>.json` (version 2)
 
 ```json

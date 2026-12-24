@@ -18,8 +18,12 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build",
-    "prepack": "npm run build"
+    "check": "npm run lint && npm run typecheck && npm test && npm run validate-data && npm run build",
+    "prepack": "npm run build",
+    "build:scripts": "tsc -p tsconfig.scripts.json",
+    "import:skill-placebo": "npm run build:scripts && node build/scripts/import-skill-placebo.js",
+    "validate-data": "npm run build:scripts && node build/scripts/validate-data.js",
+    "build-index": "npm run build:scripts && node build/scripts/build-index.js"
   },
   "dependencies": {
     "zod": "^4.6.7"
