@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "obra--superpowers",
+  "name": "superpowers",
+  "repo": "obra/superpowers",
+  "pluginNames": [
+    "superpowers"
+  ],
+  "contentHashes": [],
+  "homepage": "https://github.com/obra/superpowers",
+  "authorReply": null
+}

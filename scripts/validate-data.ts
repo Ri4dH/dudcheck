@@ -1,9 +1,15 @@
-import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { runScript } from "./lib/run-script.js";
+import { formatProblem, validateData } from "./lib/validate-data.js";
 
-// Milestone 3 replaces this. Until then it only passes while there is no data to check.
-if (existsSync("data/plugins") || existsSync("data/evidence")) {
-  console.error("validate-data isn't built yet (milestone 3), but there is data to check.");
-  process.exitCode = 1;
-} else {
-  console.log("No data files to check yet.");
-}
+await runScript(() => {
+  const { problems, plugins, evidence } = validateData(join(process.cwd(), "data"));
+  if (problems.length > 0) {
+    throw new Error(
+      [...problems.map(formatProblem), `Problems found: ${String(problems.length)}.`].join("\n"),
+    );
+  }
+  console.log(
+    `data/ is valid: ${String(plugins.length)} plugins, ${String(evidence.length)} pieces of evidence.`,
+  );
+});

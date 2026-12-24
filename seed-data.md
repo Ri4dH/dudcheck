@@ -22,6 +22,11 @@ Checked on 2026-12-24. Recheck every number against its source when importing it
 
 These intervals aren't adjusted for testing nine skills, so one of the closer calls could be chance. The study's authors treat the placebo comparison as their main result and this one as secondary. Say both on the study page.
 
+Two of the nine weren't tested the way most people have them installed. The evidence files say so in `notes`:
+
+- **karpathy** was the repo's `CLAUDE.md`, not the plugin. Its entry has no `pluginNames`, so an installed copy of the plugin is only a possible match and gets no verdict.
+- **i-have-adhd** ran with its optional always-on flag. By default its rules load only when used.
+
 **Against placebo**, their published verdicts: ponytail and agent-skills beat placebo on cost; planning-with-files did worse on pass rate (80% against 100%); the other six were no better. Import these as separate files with `comparator: "placebo"`.
 
 ## Other sources to review

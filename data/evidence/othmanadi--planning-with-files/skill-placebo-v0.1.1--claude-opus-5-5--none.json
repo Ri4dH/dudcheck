@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "othmanadi--planning-with-files",
+  "study": {
+    "id": "skill-placebo-v0.1.1",
+    "title": "skill-placebo",
+    "url": "https://github.com/simonether/skill-placebo",
+    "sourceFile": "results/main/claude-code.json",
+    "sourceCommit": "caeb74c060f5c9523d101abc926b5a309f85d693",
+    "license": "MIT",
+    "date": "2026-09-30",
+    "relationship": "independent"
+  },
+  "subject": {
+    "commit": "51c1caa27f9fefe259e45a7cc92fa79ee8787cd7",
+    "version": "3.21.0"
+  },
+  "setup": {
+    "agent": "claude-code",
+    "agentVersion": "2.1.282",
+    "model": "claude-opus-5-5",
+    "effort": "medium",
+    "activation": "installed-as-documented"
+  },
+  "comparator": "none",
+  "sample": {
+    "tasks": 15,
+    "runsPlugin": 30,
+    "runsComparator": 30
+  },
+  "cost": {
+    "ratio": 1.152,
+    "ci95": [
+      1.012,
+      1.355
+    ]
+  },
+  "pass": {
+    "plugin": 0.8,
+    "comparator": 0.867,
+    "diffPp": -6.7,
+    "ciPp95": [
+      -20,
+      6.7
+    ]
+  },
+  "notes": [
+    "Secondary comparison: the study's main comparison is with a placebo.",
+    "Intervals aren't adjusted for testing nine skills, so a close call could be chance.",
+    "Costs are estimates from token counts at list prices, not billed amounts.",
+    "Most tasks were at the pass-rate ceiling, so small differences in pass rate are hard to detect.",
+    "Tasks take minutes. Benefits over long sessions weren't measured."
+  ]
+}
