@@ -31,3 +31,5 @@ jobs:
       - run: npm run build-index
       - name: Print the version from the built command
         run: node dist/cli/main.js --version
+      - name: Run the built command with the bundled index
+        run: node dist/cli/main.js show caveman --offline && node dist/cli/main.js --offline

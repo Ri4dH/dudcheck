@@ -21,6 +21,7 @@ src/
   cli/          argument parsing, one file per command, terminal output
   discovery/    find installed plugins and skills
   identity/     match a discovered plugin to a database entry
+  settings/     the model and disabled plugins from Claude Code's settings
   evidence/     schemas, index loading, cache
   verdict/      verdict rules (pure functions)
   stats/        bootstrap and pooling (version 2)
@@ -87,7 +88,13 @@ export type Match =
 export type VersionComparison = "same" | "same-version" | "different" | "unknown";
 
 export interface IndexStore {
-  load(opts: { offline: boolean }): Promise<EvidenceIndex>;
+  load(opts: { offline: boolean }): Promise<LoadedIndex | undefined>; // undefined: none anywhere
+}
+
+export interface LoadedIndex {
+  index: EvidenceIndex;
+  source: "cache" | "download" | "bundle";
+  notices: string[];            // such as the age of an old copy
 }
 ```
 
@@ -110,14 +117,28 @@ These files are internal to Claude Code and can change. So:
 - Don't use `claude plugin list --json` for now ([docs](https://code.claude.com/docs/en/plugins/cli-reference.md#plugin-list)). It has no commit, source repo or plain skills, and running `claude` can make its own network requests, which [security.md](security.md) rules out for `scan`.
 - Read only. Never modify anything under the base folder.
 
-## Settings (milestone 5)
+## Settings
 
-`scan` needs two values from Claude Code's settings files: `model`, and `enabledPlugins`, which maps `name@marketplace` to `true` or `false`. The files are `settings.json` in the base folder, and `.claude/settings.json` and `.claude/settings.local.json` in the project. Confirm the order of precedence, and any administrator settings, in the official docs.
+`scan` needs two values from Claude Code's settings files: `model`, and `enabledPlugins`, which maps `name@marketplace` to `true` or `false`. From the [official docs](https://code.claude.com/docs/en/settings.md), read on 2026-12-24, highest first:
+
+| Source | Notes |
+|---|---|
+| `ANTHROPIC_MODEL` | Model only |
+| Administrator settings | `managed-settings.d/*.json`, later names first, then `managed-settings.json`, in the system's `ClaudeCode` folder |
+| `.claude/settings.local.json` | At the root of the repository, or of the main checkout for a worktree. Also in the project folder, where older versions left it. On Windows only there |
+| `.claude/settings.json` | In the project folder only |
+| `settings.json` in the base folder | |
+
+The highest source that sets the model decides. `enabledPlugins` works the same way, for each plugin on its own.
 
 - These files can hold secrets. Take only those two values. Never print, cache or log anything else.
 - Never pass on an error from `JSON.parse`, because it can quote the file. Say only which file couldn't be read. `readJson()` already does this.
 - A plugin set to `false` stays in the list, marked "(disabled)".
-- If the settings can't be read, leave out the label. Don't guess.
+- If the settings can't be read, leave out the label. Don't guess. A broken file only matters if nothing above it gives the answer.
+- Administrator settings can also come from a server (`remote-settings.json` in the base folder) or from macOS device management. dudcheck only checks whether those files exist. If they do, it treats the settings as unreadable.
+- Show the model only if it is a Claude model id or a family alias. The setting can also hold an account's private address.
+
+Not covered, because it would mean taking other values or running a program: `ANTHROPIC_MODEL` in a settings file's `env`, Windows registry policies, `--settings`, and plugins that are off by default (`defaultEnabled`).
 
 ## Identity
 
@@ -137,8 +158,10 @@ Keep the installed version and commit. `compareVersion()` gives `same` only for 
 ## Index loading
 
 1. Use the cache if it is under 24 hours old.
-2. Otherwise download the index over HTTPS, with a 5-second timeout and a 10 MB limit, and validate it.
+2. Otherwise download the index over HTTPS, with a 5-second timeout and a 10 MB limit, and validate it. Use `node:https`, not `fetch`: `fetch` opens a second connection when a response is dropped partway. Don't follow redirects.
 3. If that fails, use the old cache, then the copy bundled in the npm package. Print its age.
+
+The address is `INDEX_URL` in `src/evidence/index-store.ts`. `npm pack` builds the bundled copy.
 
 Cache in the operating system's user cache folder. Write to a temporary file, then rename it.
 

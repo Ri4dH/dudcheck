@@ -29,8 +29,8 @@ export interface EvidenceJudgement {
 }
 
 // Changing any of these needs a public PR and a changelog entry. See methodology.md.
-const MIN_TASKS = 5;
-const MIN_RUNS_PER_ARM = 20;
+export const MIN_TASKS = 5;
+export const MIN_RUNS_PER_ARM = 20;
 const DUD_COST: Interval = [0.9, 1.1];
 const DUD_PASS_PP: Interval = [-5, 5];
 
@@ -68,4 +68,12 @@ export function judgeEvidence(evidence: VerdictInput): EvidenceJudgement {
   if (dearer) return result(6, "COSTS MORE");
   if (inside(cost, DUD_COST) && inside(pass, DUD_PASS_PP)) return result(7, "DUD");
   return result(8, "UNCLEAR");
+}
+
+export type MixedDirection = "better but dearer" | "worse but cheaper";
+
+/** Which way a `MIXED` result points. `null` for every other verdict. */
+export function mixedDirection(evidence: VerdictInput): MixedDirection | null {
+  if (judgeEvidence(evidence).verdict !== "MIXED") return null;
+  return above(evidence.pass?.ciPp95 ?? null, 0) ? "better but dearer" : "worse but cheaper";
 }

@@ -43,6 +43,7 @@ Rules 5 and 6 can fire when pass rate wasn't measured. The text must then say "p
 4. If the user's model isn't known, show one verdict per model, labelled the same way.
 5. Within one model, ignore `UNCLEAR` results if a clearer one exists.
 6. If clear results for the same exact model disagree, show `CONFLICTING` and list them. Different verdicts on different models aren't a conflict.
+   Two `MIXED` results disagree when they are opposite: one better but dearer, the other worse but cheaper. In the same direction they agree. The text gives the direction of each `MIXED` result.
 7. Never average different published studies. Their tasks, models, effort levels and activation differ.
 
 Results do change with the model and setup. JetBrains measured ponytail at about 10% cheaper on Sonnet 5 with the plugin forced on, while skill-placebo couldn't detect a saving on Opus 5.5 with it installed normally.

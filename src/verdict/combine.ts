@@ -1,4 +1,9 @@
-import { judgeEvidence, type EvidenceVerdict, type VerdictInput } from "./verdict.js";
+import {
+  judgeEvidence,
+  mixedDirection,
+  type EvidenceVerdict,
+  type VerdictInput,
+} from "./verdict.js";
 
 export type Verdict = EvidenceVerdict | "CONFLICTING";
 
@@ -32,14 +37,21 @@ function matchModel(model: string, userModel: string): ModelMatch {
 function judgeModel<E extends VerdictInput>(
   evidence: readonly E[],
 ): Pick<ModelJudgement<E>, "verdict" | "conditions" | "deciding"> {
-  const judged = evidence.map((item) => ({ item, verdict: judgeEvidence(item).verdict }));
+  const judged = evidence.map((item) => ({
+    item,
+    verdict: judgeEvidence(item).verdict,
+    direction: mixedDirection(item),
+  }));
   const clear = judged.filter(({ verdict }) => verdict !== "UNCLEAR");
   const [first, ...rest] = clear;
   if (first === undefined) {
     return { verdict: "UNCLEAR", conditions: conditionsOf(evidence), deciding: [...evidence] };
   }
 
-  const agree = rest.every(({ verdict }) => verdict === first.verdict);
+  // Two MIXED results can say the opposite of each other.
+  const agree = rest.every(
+    ({ verdict, direction }) => verdict === first.verdict && direction === first.direction,
+  );
   const deciding = clear.map(({ item }) => item);
   return {
     verdict: agree ? first.verdict : "CONFLICTING",

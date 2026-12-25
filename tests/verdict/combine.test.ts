@@ -70,6 +70,42 @@ describe("judgePlugin", () => {
     });
   });
 
+  describe("with MIXED results", () => {
+    const betterButDearer = (model: string) => evidence(model, [1.1, 1.3], [5, 15]);
+    const worseButCheaper = (model: string) => evidence(model, [0.7, 0.9], [-15, -5]);
+
+    it("is CONFLICTING when they are opposite on the same exact model", () => {
+      const a = betterButDearer(OPUS);
+      const b = worseButCheaper(OPUS);
+      for (const list of [[a, b], [b, unclear(OPUS), a]]) {
+        const deciding = list.filter((item) => item === a || item === b);
+        expect(judgePlugin(list, OPUS)).toMatchObject([{ verdict: "CONFLICTING", deciding }]);
+      }
+    });
+
+    it.each([
+      ["better but dearer", betterButDearer],
+      ["worse but cheaper", worseButCheaper],
+    ])("stays MIXED when all are %s", (_, make) => {
+      const list = [make(OPUS), make(OPUS)];
+      expect(judgePlugin(list, OPUS)).toMatchObject([{ verdict: "MIXED", deciding: list }]);
+    });
+
+    it("isn't CONFLICTING when they are opposite on different models", () => {
+      const list = [betterButDearer(OPUS), worseButCheaper("claude-opus-5")];
+      expect(judgePlugin(list)).toMatchObject([
+        { model: "claude-opus-5", verdict: "MIXED" },
+        { model: OPUS, verdict: "MIXED" },
+      ]);
+    });
+
+    it("still conflicts with any other clear verdict", () => {
+      expect(judgePlugin([betterButDearer(OPUS), dearer(OPUS)], OPUS)).toMatchObject([
+        { verdict: "CONFLICTING" },
+      ]);
+    });
+  });
+
   describe("with evidence for other models only", () => {
     it("returns one labelled verdict per model, same family first", () => {
       const sonnet = cheaper("claude-sonnet-5");

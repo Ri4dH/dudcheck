@@ -71,11 +71,18 @@ function nestingDepth(json: string): number {
   return deepest;
 }
 
-export async function readJson(file: string): Promise<Outcome<unknown>> {
-  const read = await readRegularFile(file, MAX_JSON_BYTES);
-  if (read.status !== "ok") return read;
+export async function readJson(
+  file: string,
+  maxBytes = MAX_JSON_BYTES,
+): Promise<Outcome<unknown>> {
+  const read = await readRegularFile(file, maxBytes);
+  return read.status === "ok" ? parseJson(read.value) : read;
+}
+
+/** Never passes on an error from `JSON.parse`, because it can quote the file. */
+export function parseJson(bytes: Uint8Array): Exclude<Outcome<unknown>, { status: "missing" }> {
   try {
-    const text = new TextDecoder("utf-8", { fatal: true }).decode(read.value);
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     if (nestingDepth(text) > MAX_JSON_NESTING) {
       return bad("it is nested too deeply, so it was skipped.");
     }

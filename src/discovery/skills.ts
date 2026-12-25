@@ -48,7 +48,7 @@ export const projectSkills: DiscoverySource = {
 };
 
 /** The project folder, then its parents if it is in a Git repository. */
-async function projectFolders(ctx: DiscoveryContext): Promise<string[]> {
+export async function projectFolders(ctx: DiscoveryContext): Promise<string[]> {
   const project = await resolveLinks(ctx.projectDir);
   if (project.status !== "ok") return [];
   const folders: string[] = [];
