@@ -9,14 +9,18 @@ import type { FakeHome } from "../discovery/helpers.js";
 
 const data = validateData(fileURLToPath(new URL("../../data", import.meta.url)));
 
-/** The real data/ files as an index, which a test can change. */
+// One study's data, so that these tests stay the same when more evidence is added.
+const evidence = data.evidence.filter(({ study }) => study.id === "skill-placebo-v0.1.1");
+const plugins = data.plugins.filter(({ id }) => evidence.some(({ pluginId }) => pluginId === id));
+
+/** Real files from data/ as an index, which a test can change. */
 export const realIndex = (): EvidenceIndex =>
   structuredClone({
     schemaVersion: 1,
     generatedAt: "2026-12-24T00:00:00Z",
     dataCommit: "a".repeat(40),
-    plugins: data.plugins,
-    evidence: data.evidence,
+    plugins,
+    evidence,
   });
 
 export function evidenceOf(index: EvidenceIndex, pluginId: string): Evidence {
