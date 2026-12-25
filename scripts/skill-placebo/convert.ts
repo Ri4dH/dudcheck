@@ -6,8 +6,8 @@ import {
   type PluginEntry,
 } from "../../src/evidence/schemas.js";
 import { compareText } from "../lib/json-file.js";
+import { roundComparison } from "../lib/round.js";
 import type { PluginFacts } from "./plugin-facts.js";
-import { roundComparison } from "./round.js";
 import {
   againstNoSkill,
   againstPlacebo,
