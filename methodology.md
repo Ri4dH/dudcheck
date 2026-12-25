@@ -46,7 +46,7 @@ Rules 5 and 6 can fire when pass rate wasn't measured. The text must then say "p
    Two `MIXED` results disagree when they are opposite: one better but dearer, the other worse but cheaper. In the same direction they agree. The text gives the direction of each `MIXED` result.
 7. Never average different published studies. Their tasks, models, effort levels and activation differ.
 
-Results do change with the model and setup. JetBrains measured ponytail at about 10% cheaper on Sonnet 5 with the plugin forced on, while skill-placebo couldn't detect a saving on Opus 5.5 with it installed normally.
+Results do change with the model and setup. JetBrains measured ponytail at about 10% cheaper on Sonnet 5 with the plugin's rules added to every prompt, while skill-placebo couldn't detect a saving on Opus 5.5 with it installed normally.
 
 ## Conditions
 

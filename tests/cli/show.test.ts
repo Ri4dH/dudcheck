@@ -61,6 +61,22 @@ describe("show", () => {
     expect(stdout).toContain("not measured");
   });
 
+  it("prefers the plugin when a repo has another entry too, and names the other", async () => {
+    const index = realIndex();
+    const plugin = index.plugins.find(({ id }) => id === "dietrichgebert--ponytail");
+    if (plugin === undefined) throw new Error("no ponytail");
+    const other = "dietrichgebert--ponytail--made-up";
+    index.plugins.push({ ...plugin, id: other, name: "made-up part", pluginNames: [] });
+
+    const { code, stdout } = await show("DietrichGebert/ponytail", index);
+    expect(code).toBe(0);
+    expect(stdout).toContain("Compared with no plugin");
+    expect(stdout).toContain(`Also from this repo: dudcheck show ${other}`);
+    const reverse = await show(other, index);
+    expect(reverse.stdout).toContain("Also from this repo: dudcheck show dietrichgebert--ponytail\n");
+    expect((await show("caveman", index)).stdout).not.toContain("Also from");
+  });
+
   it("lists the choices for an ambiguous name, and exits 2", async () => {
     const index = realIndex();
     const [first] = index.plugins.filter(({ name }) => name === "caveman");

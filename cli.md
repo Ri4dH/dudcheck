@@ -56,7 +56,7 @@ Rules:
 
 Every piece of evidence for one plugin, including evidence for something else in its repo, with the reason it isn't about the plugin: comparator, condition, model, plugin commit, runs, tasks, cost change and pass-rate change with intervals, date, source link, author's reply if any. Accepts `--json` and `--offline`.
 
-`<plugin>` is an entry id, `owner/repo`, or a plugin name. An ambiguous name lists the choices and exits 2.
+`<plugin>` is an entry id, `owner/repo`, or a plugin name. If a repo or name fits one entry for a plugin and others for parts of its repo, it shows the plugin's and names the others. A name that is still ambiguous lists the choices and exits 2.
 
 ## `dudcheck trial <plugin>` (version 2)
 

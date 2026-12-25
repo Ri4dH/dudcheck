@@ -130,7 +130,7 @@ export const replyText = (url: string) => `the author replied: ${url}`;
 export function caveats(evidence: readonly Evidence[]): string[] {
   const found = evidence.flatMap(({ study, setup }) => [
     RELATIONSHIP_TEXT[study.relationship],
-    setup.activation === "forced" ? "the plugin was forced on for the test" : undefined,
+    setup.activation === "forced" ? "forced on for the test" : undefined,
   ]);
   return [...new Set(found.filter((text) => text !== undefined))];
 }
