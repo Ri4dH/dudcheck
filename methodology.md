@@ -5,7 +5,7 @@
 | Question | Comparison | Use |
 |---|---|---|
 | Should I keep this installed? | Plugin vs **no plugin** | The verdict |
-| Is it the content, or just having extra text? | Plugin vs **placebo** | Shown only in `dudcheck show` |
+| Is it the content, or just having extra text? | Plugin vs **placebo** | Shown only in `dudcheck show` and on the plugin's page on the website |
 
 They can disagree. In the seed study, ponytail was 12% cheaper than its placebo but only 1% cheaper than no skill, with an interval from 19% cheaper to 13% dearer. Reporting "12% cheaper" to a user would be misleading.
 
