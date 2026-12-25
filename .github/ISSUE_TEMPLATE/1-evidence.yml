@@ -1,0 +1,57 @@
+name: Add or suggest evidence
+description: Point us to a published study that tested a Claude Code plugin or skill.
+title: "Evidence: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Only the first two answers are required. If you'd like to write the file yourself, follow the [guide](https://github.com/Ri4dH/dudcheck/blob/main/CONTRIBUTING.md#add-evidence) and open a pull request instead.
+  - type: input
+    id: source
+    attributes:
+      label: Link to the study
+      description: The original, not a summary of it. If you can, link to the file with the numbers.
+      placeholder: https://github.com/example-tester/example-study
+    validations:
+      required: true
+  - type: textarea
+    id: plugins
+    attributes:
+      label: Which plugins did it test?
+      description: Give a link to each public repo if you know it.
+    validations:
+      required: true
+  - type: dropdown
+    id: control
+    attributes:
+      label: What was the plugin compared with?
+      multiple: true
+      options:
+        - No plugin
+        - Placebo (neutral text of the same length)
+        - Something else
+        - I'm not sure
+  - type: input
+    id: model
+    attributes:
+      label: Which exact model?
+      placeholder: claude-opus-5-5
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Which commit or version of the plugin?
+      description: Leave this empty if the study doesn't say.
+  - type: dropdown
+    id: relationship
+    attributes:
+      label: Who ran the study?
+      options:
+        - Someone independent
+        - The plugin's author
+        - Someone who makes a competing plugin
+        - I'm not sure
+  - type: textarea
+    id: details
+    attributes:
+      label: Anything else?
+      description: For example, what is missing or unclear, or whether you ran the study yourself.

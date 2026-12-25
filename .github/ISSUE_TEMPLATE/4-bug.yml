@@ -1,0 +1,45 @@
+name: Bug
+description: The dudcheck command does something wrong, or misses a plugin.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Remove the names of private plugins, projects and accounts from everything you paste. Never paste files from `~/.claude`: they can hold secrets.
+
+        **Is it a security problem?** Don't describe it here. See [Privacy](https://github.com/Ri4dH/dudcheck/blob/main/CONTRIBUTING.md#privacy) in the guide.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: Include the command you ran and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The text that dudcheck printed, with private names removed.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: dudcheck version
+      description: What `dudcheck --version` prints. If you built it yourself, run `node dist/cli/main.js --version`.
+      placeholder: dudcheck 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system, Node.js version and Claude Code version
+      description: "`node --version` and `claude --version` print the last two."
+      placeholder: macOS 26, Node.js 22.23.4, Claude Code 2.1.282
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before you send it
+      options:
+        - label: I removed private names, and nothing here comes from my settings files.
+          required: true
