@@ -187,7 +187,7 @@ describe("the site", () => {
 
   it("works without any plugins", () => {
     const index = { ...indexWith({}, []), plugins: [] };
-    expect(textOf(fileOf(render(index), "index.html"))).toContain("0 plugins are listed");
+    expect(textOf(fileOf(render(index), "index.html"))).toContain("0 plugins have been compared");
   });
 
   it("puts nothing about one plugin on another's page", () => {

@@ -38,20 +38,24 @@ ${table(plugins)}
 const plural = (number: number, one: string, many: string) =>
   `${String(number)} ${number === 1 ? one : many}`;
 
-/** Counts everything listed, including what the evidence can't tell. */
+/** An entry isn't always a plugin: a study may have tested something else in a plugin's repo. */
 function count(plugins: readonly PluginFacts[]): Html {
   const isTested = ({ verdicts }: PluginFacts) => verdicts.some(({ model }) => model !== null);
   const tested = plugins.filter(isTested);
   const rest = plugins.length - tested.length;
   const studies = new Set(
-    plugins.flatMap(({ evidence }) => evidence.map(({ study }) => `${study.id} ${study.url}`)),
+    tested.flatMap(({ evidence }) =>
+      evidence
+        .filter(({ comparator }) => comparator === "none")
+        .map(({ study }) => `${study.id} ${study.url}`),
+    ),
   );
   const verdicts = tested.flatMap((facts) => facts.verdicts.map(({ verdict }) => verdict));
   const totals = [...new Set(verdicts)]
     .sort()
     .map((verdict) => `${String(verdicts.filter((other) => other === verdict).length)} ${verdict}`);
 
-  return html`<p>${plural(plugins.length, "plugin is", "plugins are")} listed. The evidence comes from <a href="studies.html">${plural(studies.size, "study", "studies")}</a>. ${plural(tested.length, "has", "have")} been compared with no plugin.${rest === 0 ? "" : ` ${plural(rest, "hasn’t", "haven’t")}, and the table says why.`}</p>
+  return html`<p>${plural(tested.length, "plugin has", "plugins have")} been compared with no plugin, in <a href="studies.html">${plural(studies.size, "study", "studies")}</a>.${rest === 0 ? "" : ` ${plural(rest, "more entry has", "more entries have")} no verdict, and the table says why.`}</p>
 ${totals.length === 0 ? undefined : html`<p>Counting one verdict for each plugin and model: ${totals.join(", ")}. The table shows any conditions. UNCLEAR means that the tests can’t tell, not that the plugin does nothing. <a href="methodology.html">How verdicts are decided</a>.</p>`}`;
 }
 
