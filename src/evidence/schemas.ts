@@ -1,18 +1,18 @@
 import { z } from "zod";
+import { hasHiddenCharacters } from "../discovery/text.js";
 
 /** Published pass rates have three decimals and differences one, so allow for both roundings. */
 const PASS_ROUNDING_PP = 0.15 + 1e-9;
-
-// C0 and C1 control characters, including the escape that starts terminal sequences.
-// eslint-disable-next-line no-control-regex
-const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/;
 
 const text = (max: number) =>
   z
     .string()
     .min(1)
     .max(max)
-    .refine((value) => !CONTROL_CHARACTERS.test(value), "must not contain control characters");
+    .refine(
+      (value) => !hasHiddenCharacters(value),
+      "must not contain control characters or invisible ones",
+    );
 
 /** Safe to use as a file or folder name. */
 const slug = z
@@ -26,7 +26,10 @@ const repo = z
   .max(200)
   .regex(/^[a-z0-9-]+\/[a-z0-9._-]+$/, "must be owner/repo in lower case");
 
-const httpsUrl = z.url({ protocol: /^https$/ }).max(2000);
+const httpsUrl = z
+  .url({ protocol: /^https$/ })
+  .max(2000)
+  .refine((value) => /^[!-~]+$/.test(value), "must have only plain characters, without spaces");
 const commit = z.string().regex(/^[0-9a-f]{40}$/, "must be a full 40-character commit");
 const sha256 = z.string().regex(/^sha256:[0-9a-f]{64}$/, "must be sha256:<64 hex digits>");
 const count = z.int().positive();

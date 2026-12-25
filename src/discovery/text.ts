@@ -5,11 +5,17 @@ const MAX_NAME_LENGTH = 100;
 // Control characters, plus invisible and direction-changing ones that can disguise a name.
 const HIDDEN_CHARACTERS =
   // eslint-disable-next-line no-control-regex
-  /[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g;
+  /[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\ufffe\uffff]/g;
+
+/** Whether text could disguise itself, or control the terminal. */
+export const hasHiddenCharacters = (text: string) => text.search(HIDDEN_CHARACTERS) !== -1;
+
+/** Removes hidden characters, whatever the length. */
+export const stripHidden = (text: string) => text.replace(HIDDEN_CHARACTERS, "");
 
 /** Makes text from a file safe to print. */
 export function cleanText(text: string): string {
-  const clean = text.replace(HIDDEN_CHARACTERS, "");
+  const clean = stripHidden(text);
   return clean.length > MAX_NAME_LENGTH ? `${clean.slice(0, MAX_NAME_LENGTH)}...` : clean;
 }
 
@@ -23,7 +29,7 @@ export function displayPath(target: string, homeDir: string, paths: path.Platfor
   const shown = isInside(homeDir, target, paths)
     ? ["~", ...paths.relative(homeDir, target).split(paths.sep)].filter(Boolean).join("/")
     : target;
-  return shown.replace(HIDDEN_CHARACTERS, "");
+  return stripHidden(shown);
 }
 
 /** Compares the text of two absolute paths. It doesn't resolve links: see `resolveInside`. */

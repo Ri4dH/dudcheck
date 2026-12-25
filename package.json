@@ -8,7 +8,10 @@
     "dudcheck": "dist/cli/main.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "index.json",
+    "data/LICENSE",
+    "data/evidence/NOTICE.md"
   ],
   "engines": {
     "node": ">=22"
@@ -19,7 +22,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "npm run lint && npm run typecheck && npm test && npm run validate-data && npm run build",
-    "prepack": "npm run build",
+    "prepack": "npm run build && npm run build-index",
     "build:scripts": "tsc -p tsconfig.scripts.json",
     "import:skill-placebo": "npm run build:scripts && node build/scripts/import-skill-placebo.js",
     "validate-data": "npm run build:scripts && node build/scripts/validate-data.js",

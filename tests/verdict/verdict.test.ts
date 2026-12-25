@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Interval } from "../../src/evidence/schemas.js";
 import {
-  judgeEvidence,
+  judgeEvidence, mixedDirection,
   type EvidenceVerdict,
   type VerdictInput,
 } from "../../src/verdict/verdict.js";
@@ -129,5 +129,16 @@ describe("one missing interval", () => {
       passMeasured: false,
     });
     expect(judgeEvidence(input([1.01, 1.2], null)).passMeasured).toBe(true);
+  });
+});
+
+describe("mixedDirection", () => {
+  it.each<[Interval, Interval, string | null]>([
+    [[1.1, 1.3], [5, 15], "better but dearer"],
+    [[0.7, 0.9], [-15, -5], "worse but cheaper"],
+    [[1.1, 1.3], [-15, -5], null],
+    [[0.7, 0.9], [5, 15], null],
+  ])("cost %j, pass %j: the direction of a MIXED result is %s", (costCi, passCi, direction) => {
+    expect(mixedDirection(input(costCi, passCi))).toBe(direction);
   });
 });
