@@ -4,7 +4,9 @@
 
 dudcheck is an open source command-line tool plus a public evidence database. It reads the Claude Code plugins and skills you have installed and shows whether each one has been shown to help, hurt or do nothing. Where evidence is missing, it can run a small standard test and submit the result, which is pooled with everyone else's.
 
-This folder is the full specification, written for the person or coding agent that will build it. Status: milestones 1 to 5 of [build-plan.md](build-plan.md) are built. The command works, but isn't on npm yet. Until the website is online (milestone 7), the download fails and the command uses the evidence it came with.
+This folder is the full specification, written for the person or coding agent that will build it. Status: milestones 1 to 7 of [build-plan.md](build-plan.md) are built, except that fewer than the 15 plugins planned for milestone 6 have evidence so far: see [seed-data.md](seed-data.md). The command works, but isn't on npm yet. Until the website is online, the download fails and the command uses the evidence it came with.
+
+**Want to help?** [CONTRIBUTING.md](CONTRIBUTING.md) shows how to add evidence without writing code.
 
 ## Read in this order
 
