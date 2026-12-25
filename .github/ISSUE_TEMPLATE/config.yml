@@ -1,0 +1,11 @@
+# Blank issues stay on. Until there is a private route, they are also how someone asks for one.
+blank_issues_enabled: true
+contact_links:
+  - name: How to add evidence
+    url: https://github.com/Ri4dH/dudcheck/blob/main/CONTRIBUTING.md#add-evidence
+    about: The step-by-step guide. You don't need to write code.
+  # Add this once private vulnerability reporting is on in the repo's settings. Until then the page
+  # doesn't work for reporters. Update "Privacy" in CONTRIBUTING.md and 4-bug.yml at the same time.
+  # - name: Report a security problem in private
+  #   url: https://github.com/Ri4dH/dudcheck/security/advisories/new
+  #   about: Please don't describe security problems in a public issue.

@@ -1,0 +1,36 @@
+name: Ask for a plugin to be tested
+description: A public plugin has no evidence yet, and you'd like to know if it helps.
+title: "Untested: "
+labels: ["untested plugin"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please [search first](https://github.com/Ri4dH/dudcheck/issues?q=is%3Aissue+%22Untested%3A%22+in%3Atitle). If someone has asked already, add a thumbs up to their issue instead. One plugin per issue.
+
+        We count these requests to decide whether to build shared trials. We can't promise that a plugin will be tested.
+  - type: input
+    id: plugin
+    attributes:
+      label: Link to the plugin's repo
+      description: Public plugins only. Don't name a private one.
+      placeholder: https://github.com/example-owner/example-plugin
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What would you like to know?
+      description: For example, whether it saves money, or helps on a kind of task.
+  - type: input
+    id: model
+    attributes:
+      label: Which model do you use?
+      placeholder: Claude Opus 5.5
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Could you help?
+      options:
+        - label: I'd run a test myself if there were a command for it.
+        - label: I know of a study and will link it here.

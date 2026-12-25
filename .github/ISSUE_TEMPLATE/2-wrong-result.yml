@@ -1,0 +1,37 @@
+name: Wrong verdict or number
+description: A result in dudcheck doesn't match its source, or the setup was wrong.
+title: "Wrong result: "
+body:
+  - type: input
+    id: plugin
+    attributes:
+      label: Which plugin?
+      placeholder: example-owner/example-plugin
+    validations:
+      required: true
+  - type: textarea
+    id: shown
+    attributes:
+      label: What does dudcheck show?
+      description: Name the study and model too, if you can. Remove the names of private plugins first.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should it show, and why?
+      description: Say what the source shows, or what was wrong with the setup.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link to the source
+      description: The exact file, page or table that shows this.
+      placeholder: https://
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        If the number is right but you disagree with how we judge it, say which rule in [methodology.md](https://github.com/Ri4dH/dudcheck/blob/main/methodology.md).
