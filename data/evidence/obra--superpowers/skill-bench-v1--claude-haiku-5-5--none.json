@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "obra--superpowers",
+  "study": {
+    "id": "skill-bench-v1",
+    "title": "skill-bench",
+    "url": "https://github.com/Ajax-1/skill-bench",
+    "sourceFile": "results/v1-haiku/leaderboard.json",
+    "sourceCommit": "df1af9eedef41ee60f0dc2ddb5efe766a8d68986",
+    "license": "MIT",
+    "date": "2026-11-12",
+    "relationship": "independent"
+  },
+  "subject": {
+    "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+    "version": "7.0.2"
+  },
+  "setup": {
+    "agent": "claude-code",
+    "agentVersion": "2.1.304",
+    "model": "claude-haiku-5-5",
+    "effort": null,
+    "activation": "installed-as-documented"
+  },
+  "comparator": "none",
+  "sample": {
+    "tasks": 36,
+    "runsPlugin": 58,
+    "runsComparator": 58
+  },
+  "cost": {
+    "ratio": 1.184,
+    "ci95": [
+      1.078,
+      1.305
+    ]
+  },
+  "pass": {
+    "plugin": 0.972,
+    "comparator": 1,
+    "diffPp": -2.8,
+    "ciPp95": [
+      -8.3,
+      0
+    ]
+  },
+  "notes": [
+    "Superpowers is built around planning and working with you. These were small, well-described fixes with nobody there to answer, so any benefit on larger work wasn't measured.",
+    "The study planned 43 tasks with 2 runs each and finished 36: 22 tasks with 2 runs per arm and 14 with 1. Its README says 2 runs for all 36. It dropped 6 task rounds, for every arm, because runs hit the 15-minute limit on an overloaded computer. Its design says to run those again; it didn't.",
+    "Costs are token counts at list prices, not billed amounts. The ratio is a geometric mean over tasks.",
+    "Tasks are small fixes in Python libraries, and nearly every run passed. They can't show whether a plugin helps with harder work.",
+    "The study set no effort level, so Claude Code's default applied. Web search and web fetch were off.",
+    "Pass rates are averages over tasks, to match the difference the study published. Its results file also has the share of all runs that passed, which can differ slightly.",
+    "The intervals aren't adjusted for testing seven setups. The study's adjusted p-value for the cost difference is 0.004."
+  ]
+}

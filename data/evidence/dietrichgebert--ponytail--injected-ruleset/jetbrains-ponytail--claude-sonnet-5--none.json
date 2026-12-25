@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "dietrichgebert--ponytail--injected-ruleset",
+  "study": {
+    "id": "jetbrains-ponytail",
+    "title": "JetBrains, \"Ponytail Skill for Claude Code: Does It Really Cut Agent Code by 54%?\"",
+    "url": "https://blog.jetbrains.com/ai/2026/07/ponytail-skill-claude-tested/",
+    "sourceFile": null,
+    "sourceCommit": null,
+    "license": null,
+    "date": "2026-07-28",
+    "relationship": "independent",
+    "retrievedAt": "2026-12-24",
+    "archiveUrl": "https://web.archive.org/web/20261214111507/https://blog.jetbrains.com/ai/2026/07/ponytail-skill-claude-tested/"
+  },
+  "subject": {
+    "commit": "16f29800fd2681bdf24f3eb4ccffe38be3baec6b",
+    "version": "4.8.4"
+  },
+  "setup": {
+    "agent": "claude-code",
+    "agentVersion": "2.1.201",
+    "model": "claude-sonnet-5",
+    "effort": "medium",
+    "activation": "forced"
+  },
+  "comparator": "none",
+  "sample": {
+    "tasks": 80,
+    "runsPlugin": 80,
+    "runsComparator": 80
+  },
+  "cost": {
+    "ratio": 0.897,
+    "ci95": null
+  },
+  "pass": null,
+  "notes": [
+    "The plugin itself wasn't installed. The ponytail skill was, and the text the plugin's SessionStart hook generates was added after each task. The study calls this a close emulation of the plugin's full mode. It lists three differences: no statusline message on first run, no rules for subagents, and the rules come after the task, not before.",
+    "The skill never started by itself in the study's ten test sessions, so the rules were forced into every run. These results don't apply to a copied SKILL.md.",
+    "The cost figure is the median change per task, not the change in total cost.",
+    "The study reports p = 0.004 for cost, but also says that a bootstrap interval on the median \"just touches zero\". It doesn't publish the interval, so we give no verdict.",
+    "Pass rate wasn't published. The mean task score, which includes partial credit, was 0.334 with the ruleset and 0.378 without. 6 tasks scored better, 9 worse and 65 the same (p = 0.61). The study says it can only rule out large differences.",
+    "One run per task and arm. 7 of the benchmark's 87 tasks were left out of both arms: one couldn't run, and six failed the same way in both.",
+    "SkillsBench is mostly data, analysis and repair work, with few of the front-end tasks where ponytail claims its largest savings.",
+    "JetBrains has no stake in ponytail that we know of. It sells its own AI coding tools, including JetBrains Context, which it also says lowers the cost of coding agents."
+  ]
+}
