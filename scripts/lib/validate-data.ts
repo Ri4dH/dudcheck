@@ -186,6 +186,11 @@ function checkEvidence(
       report(file, `its plugin has no file: data/${pluginFile} doesn't exist`);
     }
 
+    // Not in the schema, so that an old version can still read an index that covers more agents.
+    if (setup.agent !== "claude-code") {
+      report(file, 'setup.agent: must be "claude-code"; other agents are out of scope');
+    }
+
     const key = JSON.stringify([pluginId, study.id, setup.model, comparator]);
     const first = seen.get(key);
     if (first === undefined) seen.set(key, file);

@@ -6,7 +6,14 @@ import { reportVerdicts, type VerdictReport } from "./report.js";
 import { createPaint, type Paint, paintVerdict, printNotices, toJson } from "./terminal.js";
 import { caveats, costDetail, passDetail, resultText } from "./wording.js";
 
-/** Entries with this id. If there are none, those with this repo, and then those with this name. */
+/** Without a name or a hash, nothing installed can match: something else was tested. */
+export const isAboutPlugin = ({ pluginNames, contentHashes }: PluginEntry): boolean =>
+  pluginNames.length > 0 || contentHashes.length > 0;
+
+/**
+ * Entries with this id. If there are none, those with this repo, and then those with this name.
+ * When a repo has an entry for its plugin and others for its parts, the plugin's is meant.
+ */
 export function findEntries(entries: readonly PluginEntry[], wanted: string): PluginEntry[] {
   const text = wanted.toLowerCase();
   const tests: ((entry: PluginEntry) => boolean)[] = [
@@ -19,6 +26,8 @@ export function findEntries(entries: readonly PluginEntry[], wanted: string): Pl
   ];
   for (const test of tests) {
     const found = entries.filter(test);
+    const plugins = found.filter(isAboutPlugin);
+    if (plugins.length === 1) return plugins;
     if (found.length > 0) return found;
   }
   return [];
@@ -42,8 +51,10 @@ export function show({ cli, flags, loaded }: CommandInput, wanted: string): numb
   }
 
   const evidence = index.evidence.filter(({ pluginId }) => pluginId === entry.id);
-  // Without a name or a hash, nothing installed can match: something else was tested.
-  const aboutPlugin = entry.pluginNames.length > 0 || entry.contentHashes.length > 0;
+  const aboutPlugin = isAboutPlugin(entry);
+  const related = index.plugins
+    .filter(({ id, repo }) => repo === entry.repo && id !== entry.id)
+    .map(({ id }) => id);
   const reason = entry.notTested?.reason ?? null;
   const verdicts = reportVerdicts(aboutPlugin ? evidence : []);
 
@@ -57,13 +68,14 @@ export function show({ cli, flags, loaded }: CommandInput, wanted: string): numb
         reason,
         verdicts,
         evidence,
+        related,
         warnings: notices,
       }),
     );
     return EXIT.ok;
   }
   printNotices(cli, notices);
-  cli.stdout(showText({ entry, evidence, aboutPlugin, reason, verdicts }, createPaint(cli)));
+  cli.stdout(showText({ entry, evidence, aboutPlugin, reason, verdicts, related }, createPaint(cli)));
   return EXIT.ok;
 }
 
@@ -73,10 +85,12 @@ interface ShowReport {
   aboutPlugin: boolean;
   reason: string | null;
   verdicts: readonly VerdictReport[];
+  /** Ids of the repo's other entries */
+  related: readonly string[];
 }
 
 function showText(report: ShowReport, paint: Paint): string {
-  const { entry, evidence, aboutPlugin, reason, verdicts } = report;
+  const { entry, evidence, aboutPlugin, reason, verdicts, related } = report;
   const lines = [`${paint("bold", entry.name)}  ${entry.repo}`, entry.homepage, ""];
 
   for (const { verdict, model, summary, conditions, caveats: extra } of verdicts) {
@@ -98,6 +112,8 @@ function showText(report: ShowReport, paint: Paint): string {
     const { text, url, date } = entry.authorReply;
     lines.push("", `  ${paint("bold", "Author's reply")}, ${date}`, `    ${text}`, `    ${url}`);
   }
+  if (related.length > 0) lines.push("");
+  for (const id of related) lines.push(`  Also from this repo: dudcheck show ${id}`);
   lines.push("", "  These are short standard tasks, not long sessions on your own code.");
   return `${lines.join("\n")}\n`;
 }

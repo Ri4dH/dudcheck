@@ -188,3 +188,13 @@ describe("formatProblem", () => {
     );
   });
 });
+
+it("refuses a study of another agent, which would look like a verdict for Claude Code", () => {
+  const dir = tempDir();
+  putValidData(dir);
+  const { setup } = evidenceExample();
+  put(dir, EVIDENCE_FILE, { ...evidenceExample(), setup: { ...setup, agent: "other-agent" } });
+  expect(validateData(dir).problems).toEqual([
+    { file: EVIDENCE_FILE, message: 'setup.agent: must be "claude-code"; other agents are out of scope' },
+  ]);
+});
