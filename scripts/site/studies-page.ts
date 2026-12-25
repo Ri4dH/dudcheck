@@ -60,7 +60,7 @@ function studySection(results: readonly Result[], i: number): Html {
   const fields: [string, Content][] = [
     ["Source", externalLink(study.url)],
     ["Numbers", [...sources.values()].map((detail) => html`<p>${detail}</p>`)],
-    ["Published", unique(items.map((item) => item.study.date)).join(", ")],
+    ["Date", unique(items.map((item) => item.study.date)).join(", ")],
     [
       "License",
       unique(

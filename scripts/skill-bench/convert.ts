@@ -40,8 +40,9 @@ export interface StudyInput {
  */
 const COVERAGE_NOTE =
   "The study planned 43 tasks with 2 runs each and finished 36: 22 tasks with 2 runs per arm and 14 " +
-  "with 1. Its README says 2 runs for all 36. It dropped 6 task rounds, for every arm, because runs " +
-  "hit the 15-minute limit on an overloaded computer. Its design says to run those again; it didn't.";
+  "with 1. Its README says 2 runs for all 36. 28 of the 86 planned rounds are missing, for every arm. " +
+  "In 6, 5 of them on the same library, runs hit the 15-minute limit on an overloaded computer, so slow " +
+  "tasks count for less here. In 2, the study reached its Claude usage limit. The other 20 never started.";
 
 // Limits from docs/METHODOLOGY.md, sections "Isolation", "Metrics" and "Limitations".
 const NOTES = [
@@ -51,12 +52,12 @@ const NOTES = [
   "The study set no effort level, so Claude Code's default applied. Web search and web fetch were off.",
 ];
 
-const passNote = (allPassed: boolean) =>
+const passNote = (failed: number) =>
   "Pass rates are averages over tasks, to match the difference the study published. Its results file " +
   "also has the share of all runs that passed, which can differ slightly." +
-  (allPassed
-    ? " Every run passed in both arms, so the interval has no width. That doesn't prove there is no difference."
-    : "");
+  (failed === 0
+    ? " Every counted run passed in both arms, so the interval has no width. That doesn't prove there is no difference."
+    : ` The gap comes from ${String(failed)} failed ${failed === 1 ? "run" : "runs"} with the plugin.`);
 
 const adjustedNote = (pHolm: number) =>
   "The intervals aren't adjusted for testing seven setups. The study's adjusted p-value for the cost " +
@@ -174,7 +175,7 @@ function toEvidence(
     notes: [
       ...facts.notes,
       ...NOTES,
-      passNote(row.resolve_rate === 1),
+      passNote(Math.round((1 - row.resolve_rate) * row.runs)),
       adjustedNote(row.vs.none.p_holm),
     ],
   } satisfies Evidence);

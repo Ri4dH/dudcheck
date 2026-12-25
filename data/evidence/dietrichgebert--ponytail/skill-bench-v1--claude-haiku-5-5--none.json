@@ -45,11 +45,11 @@
     ]
   },
   "notes": [
-    "The study planned 43 tasks with 2 runs each and finished 36: 22 tasks with 2 runs per arm and 14 with 1. Its README says 2 runs for all 36. It dropped 6 task rounds, for every arm, because runs hit the 15-minute limit on an overloaded computer. Its design says to run those again; it didn't.",
+    "The study planned 43 tasks with 2 runs each and finished 36: 22 tasks with 2 runs per arm and 14 with 1. Its README says 2 runs for all 36. 28 of the 86 planned rounds are missing, for every arm. In 6, 5 of them on the same library, runs hit the 15-minute limit on an overloaded computer, so slow tasks count for less here. In 2, the study reached its Claude usage limit. The other 20 never started.",
     "Costs are token counts at list prices, not billed amounts. The ratio is a geometric mean over tasks.",
     "Tasks are small fixes in Python libraries, and nearly every run passed. They can't show whether a plugin helps with harder work.",
     "The study set no effort level, so Claude Code's default applied. Web search and web fetch were off.",
-    "Pass rates are averages over tasks, to match the difference the study published. Its results file also has the share of all runs that passed, which can differ slightly.",
+    "Pass rates are averages over tasks, to match the difference the study published. Its results file also has the share of all runs that passed, which can differ slightly. The gap comes from 1 failed run with the plugin.",
     "The intervals aren't adjusted for testing seven setups. The study's adjusted p-value for the cost difference is 1."
   ]
 }
