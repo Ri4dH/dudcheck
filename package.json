@@ -27,6 +27,10 @@
     "import:skill-placebo": "npm run build:scripts && node build/scripts/import-skill-placebo.js",
     "import:skill-bench": "npm run build:scripts && node build/scripts/import-skill-bench.js",
     "import:jetbrains": "npm run build:scripts && node build/scripts/import-jetbrains.js",
+    "import:gstack-evals": "npm run build:scripts && node build/scripts/import-gstack-evals.js",
+    "import:tokentrial": "npm run build:scripts && node build/scripts/import-tokentrial.js",
+    "import:tokenbench": "npm run build:scripts && node build/scripts/import-tokenbench.js",
+    "import:prompt-compresor": "npm run build:scripts && node build/scripts/import-prompt-compresor.js",
     "validate-data": "npm run build:scripts && node build/scripts/validate-data.js",
     "build-index": "npm run build:scripts && node build/scripts/build-index.js",
     "build-site": "npm run build:scripts && node build/scripts/build-site.js"

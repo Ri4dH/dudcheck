@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "juliusbrussee--caveman",
+  "study": {
+    "id": "tokenbench-v2",
+    "title": "TokenBench",
+    "url": "https://github.com/tokenbench-app/TokenBench",
+    "sourceFile": "results/results_all.json",
+    "sourceCommit": "e2b92250d0dfb5059e58ef978972867f38326887",
+    "license": "CC-BY-4.0",
+    "date": "2026-10-29",
+    "relationship": "independent"
+  },
+  "subject": {
+    "commit": "1f951fb4ad40ba63302c6e7f987147e034d599d9",
+    "version": "4.0.1"
+  },
+  "setup": {
+    "agent": "claude-code",
+    "agentVersion": "2.1.293",
+    "model": "claude-sonnet-5-5",
+    "effort": "high",
+    "activation": "installed-as-documented"
+  },
+  "comparator": "none",
+  "condition": "with skills and slash commands switched off, the plugin's own included",
+  "sample": {
+    "tasks": 71,
+    "runsPlugin": 142,
+    "runsComparator": 142
+  },
+  "cost": {
+    "ratio": 1.077,
+    "ci95": [
+      0.956,
+      1.231
+    ]
+  },
+  "pass": {
+    "plugin": 0.801,
+    "comparator": 0.811,
+    "diffPp": -1,
+    "ciPp95": null
+  },
+  "notes": [
+    "The study gives no interval for pass rate and didn't test the difference, so a lower pass rate with the plugin can't be ruled out. Without the equal weights, 124 of 142 runs passed with it, 124 of 142 without. A chain fails if a single test does.",
+    "By task set, with the plugin against without. Short tasks: cost +7.1%, 89.1% passed against 88.2%. Chains: cost -9.3%, 84.6% passed against 88.5%. Long tasks: cost +25.5%, 66.7% passed against 66.7%.",
+    "The cost ratio and pass rates are averages of three task sets that count equally: 55 short tasks, 13 chains of linked issues and 3 long tasks. So the 3 long tasks, with 6 runs per arm, decide a third of the result.",
+    "The study switched off all skills and slash commands, with and without the plugin. The rules the plugin adds by itself at the start of a session did load. Its commands and the descriptions of its skills didn't, so the cost in normal use may differ.",
+    "Caveman starts switched off in scripted sessions (claude -p), which this study used. The study switched it on with the documented setting CAVEMAN_DEFAULT_MODE=caveman.",
+    "In the long tasks, the study first dropped and repeated finished runs that left a program running in the background: 3 with this plugin and 1 without. It later kept such runs. It doesn't say whether the dropped ones passed, and their cost isn't in the results.",
+    "Costs are what Claude Code reported for each run, which it estimates from token counts.",
+    "The intervals aren't adjusted for testing four tools. Tests ran on one Windows 10 computer, with web search and web fetch off.",
+    "The study calls itself independent but doesn't name who runs it. We found no link to a tested plugin or a rival. Its hidden tests and raw logs aren't public. Its table of single runs is, and gives the same results."
+  ]
+}

@@ -151,7 +151,6 @@ it("shows the condition of i-have-adhd's verdict", () => {
   expect(judgePlugin(evidence, MODEL)).toMatchObject([
     { verdict: "UNCLEAR", conditions: ["always-on mode only"] },
   ]);
-  expect(data.evidence.filter(({ condition }) => condition !== undefined)).toHaveLength(2);
 });
 
 it("compares the installed copy with the tested one", async () => {

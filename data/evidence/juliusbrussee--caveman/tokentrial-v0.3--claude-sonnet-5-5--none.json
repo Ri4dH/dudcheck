@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "juliusbrussee--caveman",
+  "study": {
+    "id": "tokentrial-v0.3",
+    "title": "TokenTrial",
+    "url": "https://github.com/bishtashish708/tokentrial",
+    "sourceFile": "results/v0.3-sonnet/summary.json",
+    "sourceCommit": "3ae22864e90e5444940a9bf2bde29f9ba9427e29",
+    "license": "MIT",
+    "date": "2026-11-13",
+    "relationship": "independent"
+  },
+  "subject": {
+    "commit": "1e91f1306d602d4ca23618701b1185575ae1869b",
+    "version": "4.1.0"
+  },
+  "setup": {
+    "agent": "claude-code",
+    "agentVersion": "2.1.322",
+    "model": "claude-sonnet-5-5",
+    "effort": null,
+    "activation": "installed-as-documented"
+  },
+  "comparator": "none",
+  "condition": "with skills and slash commands switched off, the plugin's own included",
+  "sample": {
+    "tasks": 18,
+    "runsPlugin": 54,
+    "runsComparator": 54
+  },
+  "cost": {
+    "ratio": 1.225,
+    "ci95": [
+      1.132,
+      1.322
+    ]
+  },
+  "pass": {
+    "plugin": 0.963,
+    "comparator": 0.981,
+    "diffPp": -1.9,
+    "ciPp95": null
+  },
+  "notes": [
+    "The cost ratio is for cost per solved task: the cost of all runs divided by the runs that passed. 52 of 54 runs passed with the plugin and 53 of 54 without. For plain cost per run, by our calculation from the study's averages, the ratio is 1.202.",
+    "The study's main comparison is with a start hook that does nothing, not with no plugin. There it found a ratio of 1.252, 95% interval 1.124 to 1.437.",
+    "Caveman starts switched off in scripted sessions (claude -p), which this study used. The study switched it on with the documented setting CAVEMAN_DEFAULT_MODE=caveman, to match a normal interactive session.",
+    "Only the Claude Code plugin's always-on rules were tested. Skills and slash commands were switched off in every run, so caveman's own weren't available. Caveman's README puts another install first, which adds more parts. Those weren't tested.",
+    "The study also tested caveman on Haiku 5.5. We left that out: Claude Code updated itself during those runs, and the share of runs on each version differed between caveman and the control.",
+    "Costs are token counts at list prices, not billed amounts.",
+    "Tasks are small and made for the study, and nearly every run passed. Caveman's rules are paid for in every session and can only pay off if there is enough prose to shorten. Longer sessions or longer answers may differ.",
+    "The study set no effort level, so Claude Code's default applied. The intervals aren't adjusted for testing several tools.",
+    "The study gives no interval for the pass rates. It says there were too few failures to compare them."
+  ]
+}
