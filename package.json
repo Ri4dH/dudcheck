@@ -26,7 +26,8 @@
     "build:scripts": "tsc -p tsconfig.scripts.json",
     "import:skill-placebo": "npm run build:scripts && node build/scripts/import-skill-placebo.js",
     "validate-data": "npm run build:scripts && node build/scripts/validate-data.js",
-    "build-index": "npm run build:scripts && node build/scripts/build-index.js"
+    "build-index": "npm run build:scripts && node build/scripts/build-index.js",
+    "build-site": "npm run build:scripts && node build/scripts/build-site.js"
   },
   "dependencies": {
     "zod": "^4.6.7"

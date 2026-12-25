@@ -65,7 +65,7 @@ function findings(evidence: Evidence): string {
     case "UNCLEAR":
       return [cost ?? pass, unclearReason(evidence)].filter(Boolean).join(", ");
     case "UNTESTED":
-      return "no evidence yet";
+      return NO_EVIDENCE;
   }
 }
 
@@ -96,13 +96,16 @@ function largest(evidence: readonly Evidence[]): Evidence | undefined {
 export const resultText = (evidence: Evidence): string =>
   [judgeEvidence(evidence).verdict, mixedDirection(evidence)].filter(Boolean).join(", ");
 
+/** When there is nothing more specific to say about an `UNTESTED` plugin. */
+export const NO_EVIDENCE = "no evidence yet";
+
 /** One line about a verdict, and the runs per arm of the study it quotes. */
 export function summarize({ verdict, deciding }: ModelJudgement<Evidence>): {
   summary: string;
   runs: number | null;
 } {
   const main = largest(deciding);
-  if (main === undefined) return { summary: "no evidence yet", runs: null };
+  if (main === undefined) return { summary: NO_EVIDENCE, runs: null };
   if (verdict === "CONFLICTING") {
     const results = deciding.map((item) => `${resultText(item)} (${item.study.title})`);
     return { summary: `clear results disagree: ${results.join("; ")}`, runs: null };

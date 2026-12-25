@@ -26,6 +26,8 @@ export interface Flags {
   json: boolean;
   offline: boolean;
   share: boolean;
+  /** List every plugin without evidence, instead of counting them */
+  all: boolean;
 }
 
 /** What each command gets once the arguments are checked and the index is loaded. */

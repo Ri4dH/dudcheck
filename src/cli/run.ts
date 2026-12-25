@@ -16,6 +16,7 @@ const HELP = `Shows whether your Claude Code plugins have been shown to help, hu
   dudcheck show <plugin>    Show all evidence for one plugin
 
   --model <id>   Show verdicts for this model, such as claude-opus-5-5
+  --all          List the plugins with no evidence too
   --json         Print JSON
   --offline      Don't download anything
   --path <dir>   Project to check. Default: this folder
@@ -23,7 +24,7 @@ const HELP = `Shows whether your Claude Code plugins have been shown to help, hu
 
   --help, --version
 
---model, --path and --share don't work with show.
+--all, --model, --path and --share don't work with show.
 dudcheck only downloads the public evidence. It sends nothing about you or your plugins.
 `;
 
@@ -31,6 +32,7 @@ const OPTIONS = {
   version: { type: "boolean", short: "v" },
   help: { type: "boolean", short: "h" },
   model: { type: "string" },
+  all: { type: "boolean" },
   json: { type: "boolean" },
   offline: { type: "boolean" },
   path: { type: "string" },
@@ -87,11 +89,12 @@ async function runCommand(args: string[], cli: CliContext): Promise<number> {
     json: values.json ?? false,
     offline: values.offline ?? false,
     share: values.share ?? false,
+    all: values.all ?? false,
   };
   if (command === "show") {
     if (wanted === undefined) throw new BadInput("Name a plugin: dudcheck show <plugin>");
-    if (model !== undefined || projectDir !== undefined || flags.share) {
-      throw new BadInput("--model, --path and --share don't work with show.");
+    if (model !== undefined || projectDir !== undefined || flags.share || flags.all) {
+      throw new BadInput("--all, --model, --path and --share don't work with show.");
     }
   }
   if (model !== undefined && parseModel(model) === undefined) {
