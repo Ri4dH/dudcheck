@@ -43,20 +43,26 @@ function intervalText(interval: Interval | null, show: (value: number) => string
 
 /** Says what the evidence found, in the words methodology.md allows. */
 function findings(evidence: Evidence): string {
-  const { verdict, passMeasured } = judgeEvidence(evidence);
+  const { verdict } = judgeEvidence(evidence);
   const cost =
     evidence.cost === null ? undefined : `${shortPercent(evidence.cost.ratio)}% cost`;
   const pass =
     evidence.pass === null ? undefined : `${signed(evidence.pass.diffPp, 1)} points in pass rate`;
   const both = [pass, cost ?? "cost not measured"].filter(Boolean).join(", ");
   const passBetter = (evidence.pass?.ciPp95?.[0] ?? 0) > 0;
+  /** For a verdict that rests on cost. Without an interval, nothing is known to be proven or not. */
+  const withPass = (unproven: string) => {
+    if (pass === undefined) return `${cost ?? ""}, pass rate not measured`;
+    const isTested = evidence.pass?.ciPp95 != null;
+    return `${cost ?? ""}, ${isTested ? unproven : `${pass} (no interval published)`}`;
+  };
 
   switch (verdict) {
     case "COSTS MORE":
-      return `${cost ?? ""}, ${passMeasured ? "no proven gain in pass rate" : "pass rate not measured"}`;
+      return withPass("no proven gain in pass rate");
     case "HELPS":
       if (passBetter) return both;
-      return `${cost ?? ""}, ${passMeasured ? "no proven change in pass rate" : "pass rate not measured"}`;
+      return withPass("no proven change in pass rate");
     case "HURTS":
     case "MIXED":
       return both;

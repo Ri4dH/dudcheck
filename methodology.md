@@ -33,7 +33,7 @@ An interval that touches the boundary doesn't count. Apply the first rule that m
 
 `DUD` is a positive finding that any effect is small. It needs tight intervals, so it will be rare at first. None of the seed evidence qualifies. The margins and minimums are our judgement; changing them needs a public PR and a changelog entry.
 
-Rules 5 and 6 can fire when pass rate wasn't measured. The text must then say "pass rate not measured".
+Rules 5 and 6 can fire when pass rate wasn't measured. The text must then say "pass rate not measured". They can also fire when a study gives the pass rates but no interval. The text must then show the difference and say that no interval was published.
 
 ## Several pieces of evidence
 
