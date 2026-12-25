@@ -59,7 +59,8 @@ describe("readJson", () => {
 });
 
 describe("listFolder", () => {
-  it("sorts by name and stops at the limit", async () => {
+  // Creating 2001 folders can take over 5 seconds on Windows.
+  it("sorts by name and stops at the limit", { timeout: 60_000 }, async () => {
     const home = fakeHome();
     for (let index = 0; index < 2001; index += 1) {
       mkdirSync(home.path("many", String(index)), { recursive: true });

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "cursor--plugins--pstack",
+  "name": "pstack",
+  "repo": "cursor/plugins",
+  "pluginNames": [
+    "pstack"
+  ],
+  "contentHashes": [],
+  "homepage": "https://github.com/cursor/plugins",
+  "authorReply": null
+}

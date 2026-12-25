@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "dietrichgebert--ponytail",
+  "study": {
+    "id": "prompt-compresor-2026-10",
+    "title": "prompt-compresor-benchmark",
+    "url": "https://github.com/tangero/prompt-compresor-benchmark",
+    "sourceFile": "analysis/out/summary.csv",
+    "sourceCommit": "b88b9e8301474c7c880254d52262699fc939ec5c",
+    "license": null,
+    "date": "2026-10-20",
+    "relationship": "independent"
+  },
+  "subject": {
+    "commit": "16352ac229eb08a9598dcae48fe9f2b342567d86",
+    "version": "5.3.2"
+  },
+  "setup": {
+    "agent": "claude-code",
+    "agentVersion": "2.1.303",
+    "model": "claude-sonnet-5-5",
+    "effort": "medium",
+    "activation": "installed-as-documented"
+  },
+  "comparator": "none",
+  "sample": {
+    "tasks": 4,
+    "runsPlugin": 12,
+    "runsComparator": 12
+  },
+  "cost": {
+    "ratio": 0.801,
+    "ci95": null
+  },
+  "pass": {
+    "plugin": 1,
+    "comparator": 1,
+    "diffPp": 0,
+    "ciPp95": null
+  },
+  "notes": [
+    "The study concludes that ponytail saved money on the three tasks with more code to write (18% to 38%), but hardly any on a small bug fix (2%).",
+    "Another model also reviewed the code. Its average score for correctness was about the same with and without the plugin. On the hardest task it was lower with the plugin (median 3.5 against 4), and in one run with the plugin it found a bug that the tests had missed.",
+    "The cost is the study's main figure: the average over tasks of the change in median cost, at list prices, recalculated as if no run had reused text that an earlier run left in the prompt cache. The study added this step because the random order of runs had decided which ones got that discount. With the costs as Claude Code reported them, the difference is -29.3%.",
+    "The 4 tasks, run 3 times each, all come from one private TypeScript project. The study calls itself indicative and gives no intervals. By our rules that is too little for a clear verdict.",
+    "Every run passed in both arms, so the pass rates can't show a difference. The study changed one task's hidden tests after the first runs, then checked every run of that task with the final version.",
+    "Every run, with and without the plugin, also had a few of the tester's own claude.ai skills available. The study says that none was used."
+  ]
+}

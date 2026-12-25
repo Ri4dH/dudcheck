@@ -45,6 +45,7 @@
     ]
   },
   "notes": [
+    "Superpowers is built around planning and working with you. These tasks take minutes, and questions got only a scripted go-ahead, so any benefit on larger work wasn't measured.",
     "The study's own verdict is \"no better than placebo\", which is adjusted for testing nine skills. The intervals aren't.",
     "Costs are estimates from token counts at list prices, not billed amounts.",
     "The study priced cache writes at $5 per million tokens, the 5-minute cache rate. The costs Claude Code recorded match $8, the 1-hour rate, in 444 of its 450 runs. By our calculation, using them would move this study's cost ratios by at most 0.04 and change no dudcheck verdict.",

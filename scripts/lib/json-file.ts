@@ -29,10 +29,13 @@ function hasRepeatedKey(json: string, parsed: unknown): boolean {
   return keys !== countKeys(parsed);
 }
 
-/** Reads one JSON file. Errors say what is wrong, for use after the file's name. */
-export function parseJson(bytes: Uint8Array): unknown {
-  if (bytes.byteLength > MAX_FILE_BYTES) {
-    throw new Error(`is too large: the limit is ${String(MAX_FILE_BYTES)} bytes`);
+/**
+ * Reads one JSON file. Errors say what is wrong, for use after the file's name. Importers can raise
+ * the limit for a study's own files.
+ */
+export function parseJson(bytes: Uint8Array, maxBytes = MAX_FILE_BYTES): unknown {
+  if (bytes.byteLength > maxBytes) {
+    throw new Error(`is too large: the limit is ${String(maxBytes)} bytes`);
   }
   let text: string;
   try {

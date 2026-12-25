@@ -42,7 +42,7 @@ describe("scan", () => {
         "  UNCLEAR     ponytail                -1% cost, too few runs to tell          30 runs  (disabled)",
         "  UNTESTED    andrej-karpathy-skills",
         "              The study tested the repo's CLAUDE.md, not the plugin.",
-        "  UNTESTED    my-plugin               no evidence yet",
+        "  UNTESTED    1 with no evidence yet (--all lists them)",
         "",
         "  Tested with: Claude Opus 5.5, on short standard tasks",
         "  Not the version or commit you have: caveman, i-have-adhd, ponytail",
@@ -52,6 +52,68 @@ describe("scan", () => {
     );
     expect({ code, stderr, requests }).toEqual({ code: 0, stderr: "", requests: [INDEX_URL] });
     expect((await runCli(home, ["scan"])).requests).toEqual([]);
+  });
+
+  describe("plugins without evidence", () => {
+    const skills = (home: ReturnType<typeof fakeHome>, names: string[]) => {
+      for (const name of names) home.write(`.claude/skills/${name}/SKILL.md`, skillFile(name));
+    };
+    const LINE = "  UNTESTED    3 with no evidence yet (--all lists them)";
+
+    it("share one line at the end, however many there are", async () => {
+      const home = fakeHome();
+      install(home, [UNKNOWN, CAVEMAN]);
+      skills(home, ["made-up-a", "made-up-b"]);
+      const lines = (await runCli(home, OPUS)).stdout.split("\n");
+      expect(lines.filter((line) => line.includes("UNTESTED"))).toEqual([LINE]);
+      expect(lines[0]).toBe("dudcheck: 4 plugins found, 1 with evidence for Claude Opus 5.5");
+      expect(lines.join("\n")).not.toMatch(/my-plugin|made-up/);
+    });
+
+    it("stand alone when nothing else is installed", async () => {
+      const home = fakeHome();
+      skills(home, ["made-up-a", "made-up-b", "made-up-c"]);
+      expect((await runCli(home, OPUS)).stdout).toBe(
+        `dudcheck: 3 plugins found, 0 with evidence for Claude Opus 5.5\n\n${LINE}\n`,
+      );
+    });
+
+    it("are all listed with --all", async () => {
+      const home = fakeHome();
+      install(home, [UNKNOWN]);
+      home.write(".claude/settings.json", { enabledPlugins: { "my-plugin@my-plugin": false } });
+      skills(home, ["made-up-a"]);
+      const { stdout } = await runCli(home, [...OPUS, "--all"]);
+      expect(stdout).toMatch(/UNTESTED {4}made-up-a +no evidence yet\n/);
+      expect(stdout).toMatch(/UNTESTED {4}my-plugin +no evidence yet +\(disabled\)\n/);
+      expect(stdout).not.toContain("--all");
+    });
+
+    it("keep their own row when there is a specific reason", async () => {
+      const home = fakeHome();
+      install(home, [KARPATHY, PONYTAIL, UNKNOWN]);
+      skills(home, ["caveman"]);
+      const index = realIndex();
+      index.evidence = index.evidence.filter(
+        ({ pluginId, comparator }) =>
+          pluginId !== "dietrichgebert--ponytail" || comparator === "placebo",
+      );
+      const { stdout } = await runCli(home, OPUS, { index });
+      expect(stdout).toMatch(/UNTESTED +andrej-karpathy-skills\n +The study tested/);
+      expect(stdout).toMatch(/UNTESTED +caveman +might be/);
+      expect(stdout).toMatch(/UNTESTED +ponytail +only compared with a placebo/);
+      expect(stdout).toContain("1 with no evidence yet");
+    });
+
+    it("are always listed in --json", async () => {
+      const home = fakeHome();
+      skills(home, ["made-up-a", "made-up-b"]);
+      const plain = (await runCli(home, ["--json"])).stdout;
+      expect(JSON.parse(plain)).toMatchObject({
+        plugins: [{ name: "made-up-a" }, { name: "made-up-b" }],
+      });
+      expect((await runCli(home, ["--json", "--all"])).stdout).toContain("made-up-b");
+    });
   });
 
   it("works with nothing installed", async () => {

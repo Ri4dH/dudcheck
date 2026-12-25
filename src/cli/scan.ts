@@ -32,7 +32,7 @@ export async function scan(input: ScanInput): Promise<number> {
   if (flags.json) cli.stdout(toJson(report));
   else {
     printNotices(cli, warnings);
-    cli.stdout(scanText(report, index, model, createPaint(cli)));
+    cli.stdout(scanText(report, index, model, createPaint(cli), flags.all));
   }
   if (!flags.share) return EXIT.ok;
 

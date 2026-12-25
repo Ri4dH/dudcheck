@@ -22,6 +22,9 @@ it.each<[string, Cost, Pass, Partial<Evidence["sample"]>, string]>([
   ["HELPS", null, pass(10, 5, 15), {}, "+10.0 points in pass rate, cost not measured"],
   ["HELPS", cost(0.8, 0.7, 0.9), pass(0, -9, 9), {}, "-20% cost, no proven change in pass rate"],
   ["HELPS", cost(0.8, 0.7, 0.9), null, {}, "-20% cost, pass rate not measured"],
+  // A drop that may be real must not read as "no change".
+  ["HELPS", cost(0.8, 0.7, 0.9), pass(-3.5), {}, "-20% cost, -3.5 points in pass rate (no interval published)"],
+  ["COSTS MORE", cost(1.2, 1.1, 1.3), pass(2), {}, "+20% cost, +2.0 points in pass rate (no interval published)"],
   ["MIXED", cost(1.2, 1.1, 1.3), pass(10, 5, 15), {}, "+10.0 points in pass rate, +20% cost"],
   ["DUD", cost(1.01, 0.95, 1.05), pass(0, -2, 2), {}, "any effect is small: 0.0 points in pass rate, +1% cost"],
   // Never "0% cost" next to a verdict that says it costs more.

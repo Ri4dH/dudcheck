@@ -65,6 +65,7 @@ One comparison from one published study. The numbers here are real.
 | `retrievedAt` | `YYYY-MM-DD`, the day the source was read. Part of `study`. Optional when there is a `sourceCommit` |
 | `archiveUrl` | `https` link to an archived copy of the source. Part of `study`. Optional when there is a `sourceCommit` |
 | `license` | The source's license. `null` means none was found: the numbers are cited and no files are copied |
+| `agent` | Always `claude-code`. Part of `setup`. Other agents are out of scope |
 | `comparator` | `none` or `placebo`. Never mix them in one file |
 | `condition` | Optional, at most 100 characters. What limits who the result applies to, such as "always-on mode only". Leave it out if nothing does. Every place that shows a verdict shows its condition next to it |
 | `activation` | `installed-as-documented` or `forced`. Forced results may not reflect normal use |

@@ -4,7 +4,7 @@ Run with `npx dudcheck`. No install, no account.
 
 ## `dudcheck` (same as `dudcheck scan`)
 
-Finds installed plugins and skills, matches them locally and prints one row each, or one row per model when the verdict isn't for the user's own model.
+Finds installed plugins and skills, matches them locally and prints one row for each with something to say, or one row per model when the verdict isn't for the user's own model.
 
 The rows below use real seed evidence. The five plugins and the user's model are an example.
 
@@ -17,7 +17,7 @@ dudcheck: 5 plugins found, 3 with evidence for Claude Opus 5.5
   UNCLEAR     ponytail                -1% cost, too few runs to tell          30 runs  (disabled)
   UNTESTED    andrej-karpathy-skills
               The study tested the repo's CLAUDE.md, not the plugin.
-  UNTESTED    my-plugin               no evidence yet
+  UNTESTED    1 with no evidence yet (--all lists them)
 
   Tested with: Claude Opus 5.5, on short standard tasks
   Not the version or commit you have: caveman, i-have-adhd, ponytail
@@ -27,6 +27,7 @@ dudcheck: 5 plugins found, 3 with evidence for Claude Opus 5.5
 Rules:
 
 - Sort: `HURTS`, `COSTS MORE`, `MIXED`, `CONFLICTING`, `DUD`, `HELPS`, `UNCLEAR`, `UNTESTED`. A plugin with several rows keeps them together, closest model first, and the first of its verdicts in this order places it.
+- Plugins with no evidence share one line at the end, which counts them. An `UNTESTED` plugin with a specific reason keeps its own row: the study tested something else in its repo, only the name matches an entry, or it was only compared with a placebo. `--all` lists every plugin, and `--json` always does.
 - The first line always says how many plugins have evidence.
 - Always print the model. If the user's model isn't known, or only other models have evidence, print one row per model and name the model in each row. An alias such as `opus` counts as not known, because the model it stands for changes, but its family is listed first.
 - `CONFLICTING` means clear results disagree on the same exact model, including `MIXED` results in opposite directions. List every result with its study, and each `MIXED` one with its direction: "MIXED, better but dearer (study name)". Different verdicts on different models are separate rows.
@@ -43,6 +44,7 @@ Rules:
 | Flag | Default | Meaning |
 |---|---|---|
 | `--model <id>` | From `ANTHROPIC_MODEL` or Claude Code's settings if set, else ask nothing and show one verdict per model | Show the verdict for this model if it has evidence |
+| `--all` | off | List every plugin with no evidence, instead of counting them |
 | `--json` | off | Machine-readable output, no other text on stdout |
 | `--offline` | off | Use the cached or bundled index only |
 | `--path <dir>` | current directory | Project to check for project-level plugins |
@@ -54,7 +56,7 @@ Rules:
 
 Every piece of evidence for one plugin, including evidence for something else in its repo, with the reason it isn't about the plugin: comparator, condition, model, plugin commit, runs, tasks, cost change and pass-rate change with intervals, date, source link, author's reply if any. Accepts `--json` and `--offline`.
 
-`<plugin>` is an entry id, `owner/repo`, or a plugin name. An ambiguous name lists the choices and exits 2.
+`<plugin>` is an entry id, `owner/repo`, or a plugin name. If a repo or name fits one entry for a plugin and others for parts of its repo, it shows the plugin's and names the others. A name that is still ambiguous lists the choices and exits 2.
 
 ## `dudcheck trial <plugin>` (version 2)
 

@@ -30,6 +30,7 @@ describe("run", () => {
     [["show"]],
     [["show", "a", "b"]],
     [["show", "caveman", "--share"]],
+    [["show", "caveman", "--all"]],
     [["show", "caveman", "--model", "opus"]],
     [["--model", "gpt-5"]],
     [["--path", "missing-folder"]],

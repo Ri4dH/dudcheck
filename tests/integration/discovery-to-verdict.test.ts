@@ -51,8 +51,8 @@ async function discoverOne(home: FakeHome) {
   return plugins[0];
 }
 
-const matchable = data.plugins.flatMap(({ id, homepage, pluginNames }) =>
-  pluginNames.map((name) => ({ id, name, repo: homepage.replace("https://github.com/", "") })),
+const matchable = data.plugins.flatMap(({ id, repo, pluginNames }) =>
+  pluginNames.map((name) => ({ id, name, repo })),
 );
 
 it("uses valid data", () => {
@@ -67,8 +67,8 @@ describe("installed from its own repo", () => {
     const { match, evidence, verdicts } = look(await discoverOne(home));
 
     expect(match).toEqual({ kind: "exact", pluginId: id });
-    expect(evidence.map(({ comparator }) => comparator).sort()).toEqual(["none", "placebo"]);
-    expect(verdicts).toHaveLength(1);
+    expect(evidence).toEqual(data.evidence.filter(({ pluginId }) => pluginId === id));
+    expect(evidence.some(({ comparator }) => comparator === "none")).toBe(true);
     expect(verdicts).not.toContain("UNTESTED");
   });
 });
@@ -151,7 +151,6 @@ it("shows the condition of i-have-adhd's verdict", () => {
   expect(judgePlugin(evidence, MODEL)).toMatchObject([
     { verdict: "UNCLEAR", conditions: ["always-on mode only"] },
   ]);
-  expect(data.evidence.filter(({ condition }) => condition !== undefined)).toHaveLength(2);
 });
 
 it("compares the installed copy with the tested one", async () => {

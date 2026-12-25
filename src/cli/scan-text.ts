@@ -4,7 +4,7 @@ import { modelName, type UserModel } from "../settings/model.js";
 import type { PluginReport, ScanReport, VerdictReport } from "./report.js";
 import { findEntries } from "./show.js";
 import { paintVerdict, type Paint } from "./terminal.js";
-import { replyText } from "./wording.js";
+import { NO_EVIDENCE, replyText } from "./wording.js";
 
 const VERDICT_WIDTH = "CONFLICTING".length + 1;
 /** Longer text doesn't widen the column for every other row. */
@@ -25,16 +25,29 @@ export function scanText(
   index: EvidenceIndex,
   model: UserModel | undefined,
   paint: Paint,
+  all: boolean,
 ): string {
   const lines = [headline(report, model)];
-  const rows = report.plugins.flatMap((plugin) =>
+  const listed = all ? report.plugins : report.plugins.filter((plugin) => !hasNothingToSay(plugin));
+  const rows = listed.flatMap((plugin) =>
     plugin.verdicts.map((verdict) => toRow(plugin, verdict, model)),
   );
-  if (rows.length > 0) lines.push("", ...table(rows, paint));
+  const hidden = report.plugins.length - listed.length;
+  if (report.plugins.length > 0) lines.push("");
+  if (rows.length > 0) lines.push(...table(rows, paint));
+  if (hidden > 0) {
+    const untested = paintVerdict(paint, "UNTESTED", VERDICT_WIDTH);
+    lines.push(`  ${untested}${String(hidden)} with no evidence yet (--all lists them)`);
+  }
   const footer = footerLines(report, index, model);
   if (footer.length > 0) lines.push("", ...footer.map((line) => `  ${line}`));
   return `${lines.join("\n")}\n`;
 }
+
+/** No evidence, and no reason why. A plugin with a reason keeps its own row. */
+const hasNothingToSay = ({ verdicts, authorReply }: PluginReport): boolean =>
+  authorReply === null &&
+  verdicts.every(({ verdict, summary }) => verdict === "UNTESTED" && summary === NO_EVIDENCE);
 
 function headline({ found, withEvidence, plugins }: ScanReport, model: UserModel | undefined) {
   const start =

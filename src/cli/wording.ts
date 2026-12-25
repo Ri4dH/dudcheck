@@ -43,20 +43,26 @@ function intervalText(interval: Interval | null, show: (value: number) => string
 
 /** Says what the evidence found, in the words methodology.md allows. */
 function findings(evidence: Evidence): string {
-  const { verdict, passMeasured } = judgeEvidence(evidence);
+  const { verdict } = judgeEvidence(evidence);
   const cost =
     evidence.cost === null ? undefined : `${shortPercent(evidence.cost.ratio)}% cost`;
   const pass =
     evidence.pass === null ? undefined : `${signed(evidence.pass.diffPp, 1)} points in pass rate`;
   const both = [pass, cost ?? "cost not measured"].filter(Boolean).join(", ");
   const passBetter = (evidence.pass?.ciPp95?.[0] ?? 0) > 0;
+  /** For a verdict that rests on cost. Without an interval, nothing is known to be proven or not. */
+  const withPass = (unproven: string) => {
+    if (pass === undefined) return `${cost ?? ""}, pass rate not measured`;
+    const isTested = evidence.pass?.ciPp95 != null;
+    return `${cost ?? ""}, ${isTested ? unproven : `${pass} (no interval published)`}`;
+  };
 
   switch (verdict) {
     case "COSTS MORE":
-      return `${cost ?? ""}, ${passMeasured ? "no proven gain in pass rate" : "pass rate not measured"}`;
+      return withPass("no proven gain in pass rate");
     case "HELPS":
       if (passBetter) return both;
-      return `${cost ?? ""}, ${passMeasured ? "no proven change in pass rate" : "pass rate not measured"}`;
+      return withPass("no proven change in pass rate");
     case "HURTS":
     case "MIXED":
       return both;
@@ -65,7 +71,7 @@ function findings(evidence: Evidence): string {
     case "UNCLEAR":
       return [cost ?? pass, unclearReason(evidence)].filter(Boolean).join(", ");
     case "UNTESTED":
-      return "no evidence yet";
+      return NO_EVIDENCE;
   }
 }
 
@@ -96,13 +102,16 @@ function largest(evidence: readonly Evidence[]): Evidence | undefined {
 export const resultText = (evidence: Evidence): string =>
   [judgeEvidence(evidence).verdict, mixedDirection(evidence)].filter(Boolean).join(", ");
 
+/** When there is nothing more specific to say about an `UNTESTED` plugin. */
+export const NO_EVIDENCE = "no evidence yet";
+
 /** One line about a verdict, and the runs per arm of the study it quotes. */
 export function summarize({ verdict, deciding }: ModelJudgement<Evidence>): {
   summary: string;
   runs: number | null;
 } {
   const main = largest(deciding);
-  if (main === undefined) return { summary: "no evidence yet", runs: null };
+  if (main === undefined) return { summary: NO_EVIDENCE, runs: null };
   if (verdict === "CONFLICTING") {
     const results = deciding.map((item) => `${resultText(item)} (${item.study.title})`);
     return { summary: `clear results disagree: ${results.join("; ")}`, runs: null };
@@ -127,7 +136,7 @@ export const replyText = (url: string) => `the author replied: ${url}`;
 export function caveats(evidence: readonly Evidence[]): string[] {
   const found = evidence.flatMap(({ study, setup }) => [
     RELATIONSHIP_TEXT[study.relationship],
-    setup.activation === "forced" ? "the plugin was forced on for the test" : undefined,
+    setup.activation === "forced" ? "forced on for the test" : undefined,
   ]);
   return [...new Set(found.filter((text) => text !== undefined))];
 }

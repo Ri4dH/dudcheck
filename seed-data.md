@@ -31,19 +31,40 @@ Two of the nine weren't tested the way most people have them installed. The evid
 
 **Against placebo**, their published verdicts: ponytail and agent-skills beat placebo on cost; planning-with-files did worse on pass rate (80% against 100%); the other six were no better. Import these as separate files with `comparator: "placebo"`.
 
-## Other sources to review
+## Other imported sources
 
-Import only what has a clear method and a readable source.
+Each has its own importer in `scripts/`. All compare with no plugin.
 
-| Source | What it covers | License | Notes |
-|---|---|---|---|
-| [skill-bench](https://github.com/Ajax-1/skill-bench) | caveman, ponytail, karpathy, superpowers and others; Haiku 5.5, 36 tasks | MIT | README in Chinese. Reports superpowers +18% cost [+8, +30] |
-| [UpliftBench](https://github.com/25Cloud/UpliftBench) | agent-skills, karpathy and others | Apache-2.0 | Its headline uplift is against placebo, so use the baseline arm for `none` |
-| [HiveControlAgents/placebo](https://github.com/HiveControlAgents/placebo) | caveman, superpowers | MIT | About 20 to 24 runs per arm. Confirm what its control arm is |
-| [claudemd-ab](https://github.com/UnknownHacker1/claudemd-ab) | karpathy, 64 runs | None found | Cite the numbers and link. Don't copy files. The file was read, not loaded normally |
-| JetBrains: [ponytail](https://blog.jetbrains.com/ai/2026/07/ponytail-skill-claude-tested/), [caveman](https://blog.jetbrains.com/ai/2026/07/speak-to-ai-agents-like-cavemen-tosave-tokens/) | Sonnet 5, 80 and 86 tasks | Blog posts | Known only through skill-placebo's summary: about 10% cheaper each, with the skill forced on. Read the originals |
+- **skill-bench** ([Ajax-1/skill-bench](https://github.com/Ajax-1/skill-bench), MIT, commit `df1af9e`). Claude Code 2.1.304, `claude-haiku-5-5`, 36 tasks, 58 runs per arm. superpowers `COSTS MORE` (1.184 [1.078, 1.305]); caveman, ponytail and karpathy `UNCLEAR`. The README's "36 × 2" is wrong: 14 tasks had one run per arm. Not imported: the placebo comparisons (one text for all arms, not length-matched), the Sonnet 5.5 pilot (12 runs per arm, wrong cache-read price) and caveman-micro (not a plugin).
+- **TokenBench** ([tokenbench-app/TokenBench](https://github.com/tokenbench-app/TokenBench), data CC BY 4.0, commit `e2b9225`). Claude Code 2.1.293, `claude-sonnet-5-5`, high effort, 71 tasks, 142 runs per arm. ponytail 5.3.2 `HELPS` (0.817 [0.782, 0.857], pass rate -3.5 points); caveman 4.0.1 `UNCLEAR` (1.077 [0.956, 1.231]). No pass-rate interval is published, so ponytail's verdict rests on cost alone. Three task sets count equally, so 3 long tasks decide a third of the result. All skills and slash commands were off, which is the files' condition. Who runs it isn't stated. graphify and rtk weren't tested as plugins.
+- **TokenTrial** ([bishtashish708/tokentrial](https://github.com/bishtashish708/tokentrial), MIT, commit `3ae2286`). Claude Code 2.1.322, `claude-sonnet-5-5`, 18 tasks, 54 runs per arm. caveman 4.1.0 `COSTS MORE`: cost per solved task 1.225 [1.132, 1.322]. Plain cost per run gives 1.202. Skills and slash commands were off here too. We left out its Haiku 5.5 results, **which would have given `HELPS`** (4.0.1: 0.876 [0.784, 0.979]; 4.1.0: 0.891 [0.798, 0.997]). Claude Code updated itself during those runs, so they mix two versions. On the older one, part of the saving came from a background call that any start hook skips. Without it, both results are unclear (0.939 [0.849, 1.044] and 0.956 [0.863, 1.069]), and the study calls them inconclusive against its preferred control. headroom and rtk weren't tested as plugins.
+- **gstack-evals, skill-pack head-to-head** ([garrytan/gstack-evals](https://github.com/garrytan/gstack-evals), MIT, commit `f593b55`). Claude Code 2.1.325, `claude-opus-5-5`, one run per task. superpowers, agent-skills and pstack, all `UNCLEAR`. Run by gstack's team, a competitor. We use its 100 ordinary tasks (99 scored in both arms) and describe its 60 security fixes in a note. It publishes no interval for cost, so only the pass rate can decide. Every pstack and agent-skills task began with a typed command, which is their condition. GSD, tstack and gstack weren't installed as plugins.
+- **prompt-compresor-benchmark** ([tangero/prompt-compresor-benchmark](https://github.com/tangero/prompt-compresor-benchmark), no license found, commit `b88b9e8`). Claude Code 2.1.303, `claude-sonnet-5-5`, medium effort, 4 tasks, 12 runs per arm. context-mode (0.985), ponytail (0.801) and caveman (1.047), all `UNCLEAR`: four tasks are under our minimum, and no intervals are published. We use the study's main cost figure, which removes savings from text cached by earlier runs. As billed, the changes are +38.2%, -29.3% and +3.2%, and each file says so. Claude never used context-mode's own tools. RTK and Headroom aren't plugins there.
+- **JetBrains, ponytail** ([post](https://blog.jetbrains.com/ai/2026/07/ponytail-skill-claude-tested/), no license found). Claude Code 2.1.201, `claude-sonnet-5`, medium effort, 80 tasks, one run per arm. Median cost per task was 10.3% lower, with no interval published. The plugin's rules were added to the prompt and the plugin wasn't installed, so it has its own entry without `pluginNames` and isn't counted as a plugin with evidence.
 
-A quick look at these suggests real disagreement between models, so expect different verdicts per model. `CONFLICTING` is only for clear results that disagree on the same exact model.
+## Reviewed, not imported
+
+All checked on 2026-12-24. Look again if the missing facts are published.
+
+| Source | Covers | Why not |
+|---|---|---|
+| [UpliftBench](https://github.com/25Cloud/UpliftBench) (`a64e447`) | agent-skills, karpathy and others | It ran its own agent loop with GLM and DeepSeek models, not Claude Code. No interval or cost ratio against its no-skill arm |
+| [HiveControlAgents/placebo](https://github.com/HiveControlAgents/placebo) (`7f70c37`) | caveman, superpowers | The model is given only as `sonnet`, and the plugin commits aren't recorded. The authors call the numbers test runs |
+| [claudemd-ab](https://github.com/UnknownHacker1/claudemd-ab) (`5e0b01c`) | karpathy's `CLAUDE.md` | No exact model or Claude Code version, and no cost. The prompt told Claude to read the file. All 64 runs passed |
+| JetBrains, [caveman](https://blog.jetbrains.com/ai/2026/07/speak-to-ai-agents-like-cavemen-tosave-tokens/) | caveman | No commit or version, and the saving per task only as "roughly" 10% |
+| JetBrains, [rtk](https://blog.jetbrains.com/ai/2026/07/rtk-claude-code-token-savings/) | rtk | A command-line tool, not a plugin |
+| [skillreceipts](https://github.com/brandon-lai/skillreceipts) (`315f18f`) | Several | Its README says the data is simulated |
+
+These studies tested the tool behind a plugin, or another way to install it, and not the plugin itself. Importing them would need entries without `pluginNames`, so people with the plugin would still see `UNTESTED`:
+
+| Tool | Studies | Tested as |
+|---|---|---|
+| headroom | [THOL](https://github.com/pi-infected/token-harness-optimizer-leaderboard), [trust-me-bro](https://github.com/malochapo/trust-me-bro), [Kontext](https://github.com/kontext-security/token-saving-bench), TokenTrial | An API proxy |
+| lean-ctx | THOL, trust-me-bro | Its own installer |
+| graphify | THOL, TokenBench, [tokenReductionTechniques](https://github.com/javaAndScriptDeveloper/tokenReductionTechniques) | Its own installer, or a skill and a hook |
+| context7 | [since-cutoff-benchmark](https://github.com/MohammadHijjawi97/since-cutoff-benchmark) | A local MCP server and a rule. The plugin uses the hosted server |
+| serena | tokenReductionTechniques | An MCP server set up by hand |
+| gstack, GSD | gstack-evals | Their own installers |
 
 ## Import rules
 
@@ -58,3 +79,7 @@ A quick look at these suggests real disagreement between models, so expect diffe
 ## Coverage goal for launch
 
 Rank plugins by install count, using a public source, and look for evidence in that order. If fewer than 15 plugins have evidence, delay the launch or present it as an early preview.
+
+**Ranking source:** [plugin-installs.json](https://github.com/anthropics/claude-plugins-official/blob/9810f8807302324cdd107829d8ab93d987f77fc9/stats/plugin-installs.json) from Anthropic's official marketplace, dated 2026-12-18, field `unique_installs`. These are all-time installs, not current use. It covers only that marketplace, so caveman, ponytail, context-mode, pstack and others aren't in it.
+
+**Result on 2026-12-24: 11 plugins have evidence**, counting karpathy, where the study tested the repo's `CLAUDE.md`. The search went through the top 40. Only superpowers (2nd) and mattpocock-skills (27th) have a study of the plugin itself. We found none for frontend-design, code-review, skill-creator, code-simplifier, github or vercel that meets the import rules.

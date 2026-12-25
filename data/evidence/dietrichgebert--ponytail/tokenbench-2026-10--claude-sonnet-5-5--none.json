@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "dietrichgebert--ponytail",
+  "study": {
+    "id": "tokenbench-2026-10",
+    "title": "TokenBench",
+    "url": "https://github.com/tokenbench-app/TokenBench",
+    "sourceFile": "results/results_all.json",
+    "sourceCommit": "e2b92250d0dfb5059e58ef978972867f38326887",
+    "license": "CC-BY-4.0",
+    "date": "2026-10-29",
+    "relationship": "independent"
+  },
+  "subject": {
+    "commit": "16352ac229eb08a9598dcae48fe9f2b342567d86",
+    "version": "5.3.2"
+  },
+  "setup": {
+    "agent": "claude-code",
+    "agentVersion": "2.1.293",
+    "model": "claude-sonnet-5-5",
+    "effort": "high",
+    "activation": "installed-as-documented"
+  },
+  "comparator": "none",
+  "condition": "with skills and slash commands switched off, the plugin's own included",
+  "sample": {
+    "tasks": 71,
+    "runsPlugin": 142,
+    "runsComparator": 142
+  },
+  "cost": {
+    "ratio": 0.817,
+    "ci95": [
+      0.782,
+      0.857
+    ]
+  },
+  "pass": {
+    "plugin": 0.776,
+    "comparator": 0.811,
+    "diffPp": -3.5,
+    "ciPp95": null
+  },
+  "notes": [
+    "The study gives no interval for pass rate and didn't test the difference, so a lower pass rate with the plugin can't be ruled out. Without the equal weights, 122 of 142 runs passed with it, 124 of 142 without. A chain fails if a single test does.",
+    "By task set, with the plugin against without. Short tasks: cost -9.0%, 89.1% passed against 88.2%. Chains: cost -29.6%, 76.9% passed against 88.5%. Long tasks: cost -16.1%, 66.7% passed against 66.7%.",
+    "The cost ratio and pass rates are averages of three task sets that count equally: 55 short tasks, 13 chains of linked issues and 3 long tasks. So the 3 long tasks, with 6 runs per arm, decide a third of the result.",
+    "The study switched off all skills and slash commands, with and without the plugin. The rules the plugin adds by itself at the start of a session did load. Its commands and the descriptions of its skills didn't, so the cost in normal use may differ.",
+    "In the long tasks, the study first dropped and repeated finished runs that left a program running in the background: 8 with this plugin and 1 without. They cost $103.84 and $21.37, which isn't in the results. It later kept such runs. It doesn't say whether the dropped ones passed.",
+    "Costs are what Claude Code reported for each run, which it estimates from token counts.",
+    "The intervals aren't adjusted for testing four tools. Tests ran on one Windows 10 computer, with web search and web fetch off.",
+    "The study calls itself independent but doesn't name who runs it. We found no link to a tested plugin or a rival. Its hidden tests and raw logs aren't public. Its table of single runs is, and gives the same results."
+  ]
+}

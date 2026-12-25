@@ -5,7 +5,7 @@
 | Question | Comparison | Use |
 |---|---|---|
 | Should I keep this installed? | Plugin vs **no plugin** | The verdict |
-| Is it the content, or just having extra text? | Plugin vs **placebo** | Shown only in `dudcheck show` |
+| Is it the content, or just having extra text? | Plugin vs **placebo** | Shown only in `dudcheck show` and on the plugin's page on the website |
 
 They can disagree. In the seed study, ponytail was 12% cheaper than its placebo but only 1% cheaper than no skill, with an interval from 19% cheaper to 13% dearer. Reporting "12% cheaper" to a user would be misleading.
 
@@ -33,7 +33,7 @@ An interval that touches the boundary doesn't count. Apply the first rule that m
 
 `DUD` is a positive finding that any effect is small. It needs tight intervals, so it will be rare at first. None of the seed evidence qualifies. The margins and minimums are our judgement; changing them needs a public PR and a changelog entry.
 
-Rules 5 and 6 can fire when pass rate wasn't measured. The text must then say "pass rate not measured".
+Rules 5 and 6 can fire when pass rate wasn't measured. The text must then say "pass rate not measured". They can also fire when a study gives the pass rates but no interval. The text must then show the difference and say that no interval was published.
 
 ## Several pieces of evidence
 
@@ -46,7 +46,7 @@ Rules 5 and 6 can fire when pass rate wasn't measured. The text must then say "p
    Two `MIXED` results disagree when they are opposite: one better but dearer, the other worse but cheaper. In the same direction they agree. The text gives the direction of each `MIXED` result.
 7. Never average different published studies. Their tasks, models, effort levels and activation differ.
 
-Results do change with the model and setup. JetBrains measured ponytail at about 10% cheaper on Sonnet 5 with the plugin forced on, while skill-placebo couldn't detect a saving on Opus 5.5 with it installed normally.
+Results do change with the model and setup. JetBrains measured ponytail at about 10% cheaper on Sonnet 5 with the plugin's rules added to every prompt, while skill-placebo couldn't detect a saving on Opus 5.5 with it installed normally.
 
 ## Conditions
 

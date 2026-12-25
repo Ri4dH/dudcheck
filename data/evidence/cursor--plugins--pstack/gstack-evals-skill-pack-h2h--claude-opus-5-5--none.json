@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "cursor--plugins--pstack",
+  "study": {
+    "id": "gstack-evals-skill-pack-h2h",
+    "title": "gstack-evals, skill-pack head-to-head",
+    "url": "https://github.com/garrytan/gstack-evals",
+    "sourceFile": "wiki/board/2026-11-19-geva-540-skill-pack-h2h-results/stage2-analysis.json",
+    "sourceCommit": "f593b559e9ebdc22d131d5a132d1b5369c18fb5d",
+    "license": "MIT",
+    "date": "2026-11-19",
+    "relationship": "competitor"
+  },
+  "subject": {
+    "commit": "3dbd22ff12742fb28c9700b9760baa29ed41dc13",
+    "version": "0.15.36"
+  },
+  "setup": {
+    "agent": "claude-code",
+    "agentVersion": "2.1.325",
+    "model": "claude-opus-5-5",
+    "effort": null,
+    "activation": "installed-as-documented"
+  },
+  "comparator": "none",
+  "condition": "each task started with the command /pstack:poteto-mode",
+  "sample": {
+    "tasks": 99,
+    "runsPlugin": 99,
+    "runsComparator": 99
+  },
+  "cost": {
+    "ratio": 1.261,
+    "ci95": null
+  },
+  "pass": {
+    "plugin": 0.556,
+    "comparator": 0.616,
+    "diffPp": -6.1,
+    "ciPp95": [
+      -12.9,
+      0
+    ]
+  },
+  "notes": [
+    "The study started every task with /pstack:poteto-mode, as pstack's README recommends. Claude can't start that skill by itself, so these results don't apply to tasks where you don't type it.",
+    "The command's instructions loaded in all 160 sessions, but Claude then made no skill calls, used no subagents and never opened a todo list. The study therefore says pstack wasn't used as designed and draws no conclusion about it. pstack's guide for Claude Code has Claude read its other skills as files, which that count can miss.",
+    "The study skipped the README's first step, /pstack:setup-pstack, which chooses models. A few skills that pstack calls come from another plugin that its Claude Code marketplace doesn't have.",
+    "The study publishes no interval for cost, so cost doesn't count towards our verdict. The costs cover all 100 tasks, including the one that couldn't be scored. Our ratio divides its average costs per task: $0.486 with the plugin and $0.385 without, at list prices. The study's own measure is the cost per solved task: $0.867 and $0.631.",
+    "Not in the figures above: the study also ran 60 security fixes, once each. 46.7% passed with the plugin and 48.3% without, a difference of -1.7 points [-9.0, +5.4]. The average cost was $0.355 with it and $0.203 without.",
+    "The study's authors make gstack, which competes with this plugin. Their main question was how gstack compares with each plugin and with none. This comparison was a secondary one, and its interval isn't adjusted for testing several plugins.",
+    "Tasks were 90 bugs and 10 features from open-source projects, each run once, none of them in Python. One task isn't in the pass rates, because its run without a plugin couldn't be scored.",
+    "In every arm, Claude Code's bundled skills and web access were off, its todo tools (off by default with this model) were switched on, and the projects' own CLAUDE.md and .claude files were removed. Nobody was there to answer questions; a scripted reply gave approval. The study states no effort level."
+  ]
+}

@@ -157,7 +157,9 @@ export const PLUGIN_FACTS: Readonly<Record<string, PluginFacts>> = {
       "https://github.com/OthmanAdi/planning-with-files/blob/51c1caa27f9fefe259e45a7cc92fa79ee8787cd7/.claude-plugin/plugin.json",
       "https://github.com/OthmanAdi/planning-with-files/blob/51c1caa27f9fefe259e45a7cc92fa79ee8787cd7/.claude-plugin/marketplace.json",
     ],
-    notes: [],
+    notes: [
+      "This plugin is for long tasks: its README says the plan survives /clear and lost context. These tasks take minutes, so that benefit wasn't measured.",
+    ],
   },
   ponytail: {
     name: "ponytail",
@@ -189,6 +191,8 @@ export const PLUGIN_FACTS: Readonly<Record<string, PluginFacts>> = {
       "https://github.com/obra/superpowers/blob/8ca22dba9a94f28898bbce59f2537ff4d87c747d/.claude-plugin/plugin.json",
       "https://github.com/obra/superpowers/blob/8ca22dba9a94f28898bbce59f2537ff4d87c747d/.claude-plugin/marketplace.json",
     ],
-    notes: [],
+    notes: [
+      "Superpowers is built around planning and working with you. These tasks take minutes, and questions got only a scripted go-ahead, so any benefit on larger work wasn't measured.",
+    ],
   },
 };

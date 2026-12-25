@@ -1,0 +1,44 @@
+name: Author's reply
+description: You wrote a plugin that has a result here, and want your reply shown next to it.
+title: "Author's reply: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Your reply is shown next to the verdict. It doesn't change the verdict. If a number or the setup is wrong, please also open a "Wrong verdict or number" issue.
+  - type: input
+    id: plugin
+    attributes:
+      label: Your plugin's repo
+      placeholder: example-owner/example-plugin
+    validations:
+      required: true
+  - type: textarea
+    id: reply
+    attributes:
+      label: Your reply
+      description: At most 500 characters, as plain text. We publish it as you write it.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to more detail
+      description: An https page, such as an issue or a page in your repo. It is shown with your reply.
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: How can we tell that you're the author?
+      description: For example, you own the repo, or you're a member of the organisation that does. Please don't post private details.
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Permission
+      options:
+        - label: You may publish this reply and link in dudcheck's data, under CC BY 4.0.
+          required: true
