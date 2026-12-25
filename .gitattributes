@@ -1,0 +1,2 @@
+# LF everywhere, so fixtures and their hashes are the same on Windows.
+* text=auto eol=lf

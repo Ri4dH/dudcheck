@@ -6,17 +6,21 @@ Run with `npx dudcheck`. No install, no account.
 
 Finds installed plugins and skills, matches them locally and prints one row each, or one row per model when the verdict isn't for the user's own model.
 
-The rows below use real seed evidence. The four plugins, the user's model and the layout are an example.
+The rows below use real seed evidence. The six plugins, the user's model and the layout are an example.
 
 ```
-dudcheck: 4 plugins found, 3 with evidence for Claude Opus 5.5
+dudcheck: 6 plugins found, 4 with evidence for Claude Opus 5.5
 
   COSTS MORE  caveman       +14% cost, no proven gain in pass rate   30 runs
   UNCLEAR     ponytail       -1% cost, too few runs to tell          30 runs
-  UNCLEAR     superpowers    +9% cost, too few runs to tell          30 runs
+  UNCLEAR     superpowers    +9% cost, too few runs to tell          30 runs  (disabled)
+  UNCLEAR     i-have-adhd    +2% cost, too few runs to tell          30 runs
+              always-on mode only
+  UNTESTED    andrej-karpathy-skills
+              The study tested the repo's CLAUDE.md, not the plugin.
   UNTESTED    my-plugin     no evidence yet
 
-  Tested with: Claude Opus 5.5, older plugin versions than yours (3)
+  Tested with: Claude Opus 5.5, older plugin versions than yours (4)
   Details: dudcheck show caveman
 ```
 
@@ -26,6 +30,10 @@ Rules:
 - The first line always says how many plugins have evidence.
 - Always print the model. If the user's model isn't known, or only other models have evidence, print one row per model and name the model in each row.
 - `CONFLICTING` means clear results disagree on the same exact model. Different verdicts on different models are separate rows.
+- Show a verdict's `condition` next to it, everywhere a verdict appears: `scan`, `show`, `--json` and `--share`.
+- If a study tested something else in the plugin's repo, show `UNTESTED` and the entry's reason. Don't say "might be". The evidence itself is in `show`.
+- If the installed version equals the tested one but its commit isn't recorded, show the verdict and say "same version, commit unknown".
+- Keep disabled plugins in the list, marked "(disabled)". If the settings can't be read, leave out the label.
 - `runs` is per arm.
 - Use words as well as colour. Respect `NO_COLOR`, and drop colour when output isn't a terminal.
 - Never tell the user to uninstall something. Report the evidence.
@@ -40,7 +48,7 @@ Rules:
 
 ## `dudcheck show <plugin>`
 
-Every piece of evidence for one plugin: comparator, model, plugin commit, runs, tasks, cost change and pass-rate change with intervals, date, source link, author's reply if any.
+Every piece of evidence for one plugin, including evidence for something else in its repo, with the reason it isn't about the plugin: comparator, condition, model, plugin commit, runs, tasks, cost change and pass-rate change with intervals, date, source link, author's reply if any.
 
 `<plugin>` is an entry id, `owner/repo`, or a plugin name. An ambiguous name lists the choices and exits 2.
 

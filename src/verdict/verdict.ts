@@ -13,6 +13,7 @@ export type EvidenceVerdict =
 /** The parts of `Evidence` the rules use. */
 export interface VerdictInput {
   comparator: Evidence["comparator"];
+  condition?: Evidence["condition"];
   setup: Pick<Evidence["setup"], "model">;
   sample: Evidence["sample"];
   cost: Evidence["cost"];

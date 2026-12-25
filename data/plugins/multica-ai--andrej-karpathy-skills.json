@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "multica-ai--andrej-karpathy-skills",
+  "name": "andrej-karpathy-skills",
+  "repo": "multica-ai/andrej-karpathy-skills",
+  "pluginNames": [],
+  "contentHashes": [],
+  "homepage": "https://github.com/multica-ai/andrej-karpathy-skills",
+  "authorReply": null,
+  "notTested": {
+    "pluginNames": [
+      "andrej-karpathy-skills"
+    ],
+    "repos": [
+      "multica-ai/andrej-karpathy-skills",
+      "forrestchang/andrej-karpathy-skills"
+    ],
+    "reason": "The study tested the repo's CLAUDE.md, not the plugin."
+  }
+}

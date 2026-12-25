@@ -57,7 +57,26 @@ function buildSchemas(object: ObjectFactory) {
     contentHashes: z.array(sha256),
     homepage: httpsUrl,
     authorReply: object({ text: text(500), url: httpsUrl, date: z.iso.date() }).nullable(),
-  }).refine(
+    /** Plugins of this repo that a study passed over for something else, and why. */
+    notTested: object({
+      pluginNames: z.array(text(100)).min(1),
+      /** Where the plugin is installed from: `repo`, and old names that redirect to it. */
+      repos: z.array(repo).min(1),
+      reason: text(200),
+    }).optional(),
+  })
+    .refine(({ repo, notTested }) => notTested?.repos.includes(repo) ?? true, {
+      path: ["notTested", "repos"],
+      error: "must include repo",
+    })
+    .refine(
+      ({ pluginNames, notTested }) => {
+        const tested = pluginNames.map((name) => name.toLowerCase());
+        return !notTested?.pluginNames.some((name) => tested.includes(name.toLowerCase()));
+      },
+      { path: ["notTested", "pluginNames"], error: "must not include a name in pluginNames" },
+    )
+    .refine(
     ({ id, repo }) => {
       const base = repo.replace("/", "--");
       return id === base || (id.startsWith(`${base}--`) && id.length > base.length + 2);
@@ -124,6 +143,8 @@ function buildSchemas(object: ObjectFactory) {
       activation: z.enum(["installed-as-documented", "forced"]),
     }),
     comparator: z.enum(["none", "placebo"]),
+    /** What limits who the result applies to. Shown next to every verdict based on it. */
+    condition: text(100).optional(),
     sample: object({ tasks: count, runsPlugin: count, runsComparator: count }),
     cost: cost.nullable(),
     pass: pass.nullable(),

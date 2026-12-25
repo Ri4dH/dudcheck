@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "addyosmani--agent-skills",
+  "name": "agent-skills",
+  "repo": "addyosmani/agent-skills",
+  "pluginNames": [
+    "agent-skills"
+  ],
+  "contentHashes": [],
+  "homepage": "https://github.com/addyosmani/agent-skills",
+  "authorReply": null
+}

@@ -42,6 +42,28 @@ describe("plugin files", () => {
     expect(pluginOk(change)).toBe(false);
   });
 
+  describe("notTested", () => {
+    const notTested = {
+      pluginNames: ["ponytail-extra"],
+      repos: ["dietrichgebert/ponytail", "old-owner/ponytail"],
+      reason: "The study tested something else.",
+    };
+
+    it("accepts the plugins of the repo that a study didn't test", () => {
+      expect(pluginOk({ notTested })).toBe(true);
+    });
+
+    it.each([
+      ["no plugin names", { pluginNames: [] }],
+      ["a plugin that was tested", { pluginNames: ["Ponytail"] }],
+      ["repos that leave out the entry's own", { repos: ["old-owner/ponytail"] }],
+      ["an upper-case repo", { repos: ["dietrichgebert/ponytail", "Old/ponytail"] }],
+      ["no reason", { reason: "" }],
+    ])("rejects %s", (_name, change) => {
+      expect(pluginOk({ notTested: { ...notTested, ...change } })).toBe(false);
+    });
+  });
+
   it("limits an author's reply to 500 characters", () => {
     const reply = (length: number) => ({
       authorReply: { text: "a".repeat(length), url: "https://example.com/r", date: "2026-12-24" },
@@ -93,6 +115,13 @@ describe("evidence files", () => {
     ["a short commit", { sourceCommit: "caeb74c" }],
   ])("rejects a study with %s", (_name, change) => {
     expect(studyOk(change)).toBe(false);
+  });
+
+  it("accepts a short condition, and rejects an empty, long or unsafe one", () => {
+    expect(evidenceOk({ condition: "made-up mode only" })).toBe(true);
+    for (const condition of ["", "a".repeat(101), "a\u001b[31m", null]) {
+      expect(evidenceOk({ condition })).toBe(false);
+    }
   });
 
   describe("sources without a commit, file or license", () => {

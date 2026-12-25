@@ -12,6 +12,8 @@ export interface ModelJudgement<E extends VerdictInput> {
   /** `null` when there is no evidence, or the user's model isn't known. */
   modelMatch: ModelMatch | null;
   verdict: Verdict;
+  /** What limits who the verdict applies to. Always show these next to the verdict. */
+  conditions: string[];
   /** The evidence behind the verdict. For `CONFLICTING`, the results that disagree. */
   deciding: E[];
 }
@@ -29,17 +31,25 @@ function matchModel(model: string, userModel: string): ModelMatch {
 
 function judgeModel<E extends VerdictInput>(
   evidence: readonly E[],
-): Pick<ModelJudgement<E>, "verdict" | "deciding"> {
+): Pick<ModelJudgement<E>, "verdict" | "conditions" | "deciding"> {
   const judged = evidence.map((item) => ({ item, verdict: judgeEvidence(item).verdict }));
   const clear = judged.filter(({ verdict }) => verdict !== "UNCLEAR");
   const [first, ...rest] = clear;
-  if (first === undefined) return { verdict: "UNCLEAR", deciding: [...evidence] };
+  if (first === undefined) {
+    return { verdict: "UNCLEAR", conditions: conditionsOf(evidence), deciding: [...evidence] };
+  }
 
   const agree = rest.every(({ verdict }) => verdict === first.verdict);
+  const deciding = clear.map(({ item }) => item);
   return {
     verdict: agree ? first.verdict : "CONFLICTING",
-    deciding: clear.map(({ item }) => item),
+    conditions: conditionsOf(deciding),
+    deciding,
   };
+}
+
+function conditionsOf(evidence: readonly VerdictInput[]): string[] {
+  return [...new Set(evidence.flatMap(({ condition }) => condition ?? []))].sort();
 }
 
 const MATCH_ORDER: readonly (ModelMatch | null)[] = ["exact", "family", "other", null];
@@ -58,7 +68,7 @@ export function judgePlugin<E extends VerdictInput>(
 ): ModelJudgement<E>[] {
   const usable = evidence.filter((item) => item.comparator === "none");
   if (usable.length === 0) {
-    return [{ model: null, modelMatch: null, verdict: "UNTESTED", deciding: [] }];
+    return [{ model: null, modelMatch: null, verdict: "UNTESTED", conditions: [], deciding: [] }];
   }
 
   const judgements = [...new Set(usable.map((item) => item.setup.model))].sort().map((model) => ({

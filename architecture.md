@@ -51,12 +51,21 @@ installed plugins --discovery--> identity --match--> verdict --> terminal / JSON
 ```ts
 export interface DiscoveredPlugin {
   name: string;                 // "ponytail"
+  manifestName?: string;        // the plugin's own name, when it differs from `name`
   marketplace?: string;         // "ponytail" in "ponytail@ponytail"
   sourceRepo?: string;          // "owner/repo", lower case, when known
   version?: string;
+  commit?: string;              // 40 hex digits, or 12 when that is all Claude Code recorded
   kind: "plugin" | "skill";
   scope: "user" | "project" | "other";
   contentHash?: string;         // sha256 of SKILL.md, standalone skills only
+}
+
+export interface DiscoveryContext {
+  configDir: string;            // CLAUDE_CONFIG_DIR, else ~/.claude
+  pluginsDir: string;           // CLAUDE_CODE_PLUGIN_CACHE_DIR, else plugins/ in configDir
+  projectDir: string;           // project to check
+  homeDir: string;              // only used to shorten paths in warnings
 }
 
 export interface DiscoverySource {
@@ -71,8 +80,11 @@ export interface DiscoveryResult {
 
 export type Match =
   | { kind: "exact"; pluginId: string }
+  | { kind: "not-tested"; pluginId: string; reason: string }
   | { kind: "possible"; pluginIds: string[] }
   | { kind: "none" };
+
+export type VersionComparison = "same" | "same-version" | "different" | "unknown";
 
 export interface IndexStore {
   load(opts: { offline: boolean }): Promise<EvidenceIndex>;
@@ -81,33 +93,46 @@ export interface IndexStore {
 
 ## Discovery
 
-The base folder is `CLAUDE_CONFIG_DIR` if set, else `~/.claude`.
+The base folder is `CLAUDE_CONFIG_DIR` if set, else `~/.claude`. `CLAUDE_CODE_PLUGIN_CACHE_DIR` moves `plugins/`, except `plugins/synced/`.
 
-| Source | Facts confirmed on one machine, 2026-12-24 |
+| Source | Facts confirmed on one machine, in the docs or in published Claude Code packages, 2026-12-24 |
 |---|---|
-| `plugins/installed_plugins.json` | Top-level `version` (was `2`) and `plugins`. Keys look like `name@marketplace`. Each value is a list with `scope`, `installPath`, `version`, `installedAt`, `lastUpdated` |
+| `plugins/installed_plugins.json` | Top-level `version` (`1` or `2`) and `plugins`. Keys look like `name@marketplace`. Each value is a list with `scope`, `installPath`, `version`, `installedAt`, `lastUpdated`. Records may also have `gitCommitSha`, and `projectPath` for project and local scope. Version 1 has one record per plugin and no scope |
 | `plugins/known_marketplaces.json` | Keyed by marketplace, with `source.source`, and `source.repo` for the one GitHub marketplace seen |
 | `skills/*/SKILL.md` | Standalone user skills. No record of where they came from |
-| `skills/synced/`, `plugins/synced/` | Folders exist. Contents not studied |
-| `.claude/skills/*/SKILL.md` in the project | Project skills. Not checked here; confirm in the docs |
+| `skills/synced/`, `plugins/synced/` | Downloaded from a claude.ai account, as `synced/<account>/<name>/`. The account folder contains account ids: never print it. No source repo is recorded |
+| `.claude/skills/*/SKILL.md` in the project | Project skills, also in parent folders up to the repository root ([docs](https://code.claude.com/docs/en/skills.md)). Skills in subfolders load only once Claude works there, so they aren't listed |
 
 These files are internal to Claude Code and can change. So:
 
 - Put each source behind `DiscoverySource`, with fixtures for every version seen.
 - Accept only known `version` values. Otherwise warn and continue.
-- First check whether a supported command, such as a JSON plugin list, gives the same data. Prefer it if so.
+- Don't use `claude plugin list --json` for now ([docs](https://code.claude.com/docs/en/plugins/cli-reference.md#plugin-list)). It has no commit, source repo or plain skills, and running `claude` can make its own network requests, which [security.md](security.md) rules out for `scan`.
 - Read only. Never modify anything under the base folder.
+
+## Settings (milestone 5)
+
+`scan` needs two values from Claude Code's settings files: `model`, and `enabledPlugins`, which maps `name@marketplace` to `true` or `false`. The files are `settings.json` in the base folder, and `.claude/settings.json` and `.claude/settings.local.json` in the project. Confirm the order of precedence, and any administrator settings, in the official docs.
+
+- These files can hold secrets. Take only those two values. Never print, cache or log anything else.
+- Never pass on an error from `JSON.parse`, because it can quote the file. Say only which file couldn't be read. `readJson()` already does this.
+- A plugin set to `false` stays in the list, marked "(disabled)".
+- If the settings can't be read, leave out the label. Don't guess.
 
 ## Identity
 
 A wrong match is worse than no match.
 
-1. **Exact:** the source repo and plugin name match an entry. When a marketplace lists plugins from other repos, use the plugin's own source from the marketplace manifest, not the marketplace repo.
+1. **Exact:** the source repo and plugin name match an entry. When a marketplace lists plugins from other repos, use the plugin's own source from the marketplace manifest, not the marketplace repo. The name in the plugin's own manifest decides when it can be read, because a marketplace can list a plugin under any name.
 2. **Exact:** for standalone skills, the content hash matches a known hash.
-3. **Possible:** only the name matches. Show "might be X" and don't show a verdict.
+3. **Possible:** only the name matches, or several entries fit equally well. Show "might be X" and don't show a verdict.
 4. **None:** `UNTESTED`.
 
-Keep the installed version. If the evidence is for a different version, or the version can't be compared, say so.
+Check one more case before "possible". **Not tested:** the plugin comes from an entry's repo, but the study tested something else there (`notTested` in [data-format.md](data-format.md)). Show `UNTESTED` with the reason, never "might be".
+
+Get evidence only through `evidenceFor()`, which returns nothing unless the match is exact.
+
+Keep the installed version and commit. `compareVersion()` gives `same` only for the same commit. If the version is the same but no commit was recorded, it gives `same-version`: show the verdict and say "same version, commit unknown", because authors can change code without changing the version. If the evidence is for a different version, or the version can't be compared, say so.
 
 ## Index loading
 

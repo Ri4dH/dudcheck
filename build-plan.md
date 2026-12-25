@@ -21,8 +21,8 @@ Sources, matching and fixtures.
 **Done when** it finds every plugin on a real machine, never matches on name alone, and survives malformed files with a warning.
 
 ### 5. `scan` and `show`
-Output, `--json`, `--offline` and cache.
-**Done when** the output follows [cli.md](cli.md), a cached run takes under one second on an M1 Mac, and a network capture shows only the index download.
+Output, `--json`, `--offline` and cache. Read the model and disabled plugins from the settings, as in [architecture.md](architecture.md).
+**Done when** the output follows [cli.md](cli.md), a cached run takes under one second on an M1 Mac, a network capture shows only the index download, every verdict shows its condition, and tests with made-up secrets in the settings files show that none reach the output, the cache or an error message.
 
 ### 6. More evidence
 Import the other sources and contact their authors.

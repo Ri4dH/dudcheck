@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "everyinc--compound-engineering-plugin",
+  "name": "compound-engineering",
+  "repo": "everyinc/compound-engineering-plugin",
+  "pluginNames": [
+    "compound-engineering"
+  ],
+  "contentHashes": [],
+  "homepage": "https://github.com/EveryInc/compound-engineering-plugin",
+  "authorReply": null
+}

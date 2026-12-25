@@ -19,7 +19,9 @@ All files are UTF-8 JSON with `schemaVersion: 1`. Unknown keys are errors in `da
 
 - `id` is `owner--repo`, plus `--plugin` when a repo has several plugins. Lower case, `[a-z0-9._-]` only. The filename must match.
 - `authorReply` is `null` or `{ "text": "...", "url": "...", "date": "YYYY-MM-DD" }`, at most 500 characters.
-- `pluginNames` must be confirmed from the repo's plugin manifest, not guessed.
+- `pluginNames` must be confirmed from the repo's plugin manifest at the tested commit, not guessed. Leave it empty if what was tested isn't the plugin, so that the plugin can't get its verdict.
+- `notTested` is optional: `{ "pluginNames": [...], "repos": [...], "reason": "..." }`. Use it when a study tested something else in the repo, not the plugin. People with that plugin then see `UNTESTED` with the reason. `repos` lists the entry's `repo` and any old names that redirect to it. `reason` has at most 200 characters.
+- `contentHashes` identify a `SKILL.md` by its raw bytes, as `sha256:<hex>`. Fill it only when a single skill was tested. Otherwise one skill would match a whole collection's results.
 
 ## `data/evidence/<plugin-id>/<study>--<model>--<comparator>.json`
 
@@ -39,12 +41,12 @@ One comparison from one published study. The numbers here are real.
     "date": "2026-09-30",
     "relationship": "independent"
   },
-  "subject": { "commit": "e3ba2aa6f1e6f0bc4d69eb09c9f0d0a93af56156", "version": null },
+  "subject": { "commit": "e3ba2aa6f1e6f0bc4d69eb09c9f0d0a93af56156", "version": "4.10.0" },
   "setup": {
     "agent": "claude-code",
     "agentVersion": "2.1.282",
     "model": "claude-opus-5-5",
-    "effort": null,
+    "effort": "medium",
     "activation": "installed-as-documented"
   },
   "comparator": "none",
@@ -64,10 +66,13 @@ One comparison from one published study. The numbers here are real.
 | `archiveUrl` | `https` link to an archived copy of the source. Part of `study`. Optional when there is a `sourceCommit` |
 | `license` | The source's license. `null` means none was found: the numbers are cited and no files are copied |
 | `comparator` | `none` or `placebo`. Never mix them in one file |
+| `condition` | Optional, at most 100 characters. What limits who the result applies to, such as "always-on mode only". Leave it out if nothing does. Every place that shows a verdict shows its condition next to it |
 | `activation` | `installed-as-documented` or `forced`. Forced results may not reflect normal use |
 | `cost.ratio` | Plugin divided by comparator. Below 1 is cheaper |
 | `pass.diffPp` | Plugin minus comparator, in percentage points |
 | `cost`, `pass` | `null` if not measured. An interval is `null` if not published. Never estimate one |
+
+Ratios and pass rates have at most 3 decimals and percentage points at most 1, as in the example. Importers round the source's own numbers to that, and must stop if rounding would change a verdict.
 
 ## `data/trials/<plugin-id>/<uuid>.json` (version 2)
 

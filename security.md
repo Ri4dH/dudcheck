@@ -13,6 +13,7 @@
 | Input | Handling |
 |---|---|
 | Index, data files, Claude Code's own files | Validate with a schema. Limit size and nesting |
+| Claude Code's settings files | They can hold secrets. Take only `model` and `enabledPlugins`. Never print, cache or log anything else, and never show file contents in an error, including text quoted by `JSON.parse` errors |
 | Ids and names used in paths | Allow only `[a-z0-9._-]`, reject `..`, resolve, then check the result is inside the allowed folder |
 | Text shown in the terminal | Strip control characters and escape sequences |
 | Text shown on the website and in SVGs | Escape it. Allow only `https` links. No raw HTML |
