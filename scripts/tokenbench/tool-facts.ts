@@ -25,6 +25,8 @@ export interface ToolFacts {
   env: Record<string, string>;
   /** Finished runs that were dropped and repeated: the table in METHODOLOGY.md, section 6. */
   repeatedRuns: number;
+  /** What those runs cost together, in dollars: the same table. */
+  repeatedCost: number;
   /** Where the facts above can be checked. */
   confirmedFrom: string[];
   /** What a reader needs to know about how this tool was tested. */
@@ -33,6 +35,7 @@ export interface ToolFacts {
 
 /** The same table's number for the runs with nothing added. */
 export const REPEATED_CONTROL_RUNS = 1;
+export const REPEATED_CONTROL_COST = 21.37;
 
 export const TOOL_FACTS: Readonly<Record<string, ToolFacts>> = {
   caveman: {
@@ -47,12 +50,15 @@ export const TOOL_FACTS: Readonly<Record<string, ToolFacts>> = {
     pluginDir: "<PLUGIN_CACHE>/caveman/caveman/1f951fb4ad40",
     env: { CAVEMAN_DEFAULT_MODE: "caveman" },
     repeatedRuns: 3,
+    repeatedCost: 45.21,
     confirmedFrom: [
       "https://github.com/JuliusBrussee/caveman/blob/1f951fb4ad40ba63302c6e7f987147e034d599d9/.claude-plugin/plugin.json",
       "https://github.com/JuliusBrussee/caveman/blob/1f951fb4ad40ba63302c6e7f987147e034d599d9/INSTALL.md#L103",
     ],
     notes: [
       "Caveman starts switched off in scripted sessions (claude -p), which this study used. The study switched it on with the documented setting CAVEMAN_DEFAULT_MODE=caveman.",
+      "Only the Claude Code plugin was tested. Caveman's README puts another install first, which adds more parts. Those weren't tested.",
+      "The tested commit is newer than the 4.0.1 release, although its manifest still says 4.0.1.",
     ],
   },
   ponytail: {
@@ -67,6 +73,7 @@ export const TOOL_FACTS: Readonly<Record<string, ToolFacts>> = {
     pluginDir: "<PLUGIN_CACHE>/ponytail/ponytail/5.3.2",
     env: {},
     repeatedRuns: 8,
+    repeatedCost: 103.84,
     confirmedFrom: [
       "https://github.com/DietrichGebert/ponytail/blob/16352ac229eb08a9598dcae48fe9f2b342567d86/.claude-plugin/plugin.json",
       "https://github.com/DietrichGebert/ponytail/blob/16352ac229eb08a9598dcae48fe9f2b342567d86/hooks/claude-codex-hooks.json",

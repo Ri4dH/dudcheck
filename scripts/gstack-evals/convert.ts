@@ -43,7 +43,7 @@ type Pin = Pins["arms"][number];
 const NOTES = [
   "The study's authors make gstack, which competes with this plugin. Their main question was how gstack compares with each plugin and with none. This comparison was a secondary one, and its interval isn't adjusted for testing several plugins.",
   "Tasks were 90 bugs and 10 features from open-source projects, each run once, none of them in Python. One task isn't in the pass rates, because its run without a plugin couldn't be scored.",
-  "In every arm, Claude Code's bundled skills and web access were off, its todo tools were on, and the projects' own CLAUDE.md and .claude files were removed. Nobody was there to answer questions; a scripted reply gave approval. The study states no effort level.",
+  "In every arm, Claude Code's bundled skills and web access were off, its todo tools (off by default with this model) were switched on, and the projects' own CLAUDE.md and .claude files were removed. Nobody was there to answer questions; a scripted reply gave approval. The study states no effort level.",
 ];
 
 function parse<T>(label: string, schema: z.ZodType<T>, value: unknown): T {
@@ -152,7 +152,7 @@ const points = (value: number) => {
 function costNote(analysis: Analysis, id: string): string {
   const [plugin, none] = [findArm(analysis, "O", id).dollars, findArm(analysis, "O", "none").dollars];
   return (
-    "The study publishes no interval for cost, so there's no telling if the difference is more than chance. Our ratio divides " +
+    "The study publishes no interval for cost, so cost doesn't count towards our verdict. The costs cover all 100 tasks, including the one that couldn't be scored. Our ratio divides " +
     `its average costs per task: ${dollars(plugin.mean)} with the plugin and ${dollars(none.mean)} ` +
     `without, at list prices. The study's own measure is the cost per solved task: ` +
     `${dollars(plugin.per_verified_fix)} and ${dollars(none.per_verified_fix)}.`

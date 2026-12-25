@@ -134,7 +134,7 @@ SOFTWARE.
 
 - Source: "TokenBench" by TokenBench, <https://tokenbench.app>, from <https://github.com/tokenbench-app/TokenBench>, commit `e2b92250d0dfb5059e58ef978972867f38326887`.
 - License: the study's `results/` folder is under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode)), as its `LICENSE-DATA.md` says. It is provided as is, without warranties of any kind.
-- Taken from it: the measured numbers in every file here whose name starts with `tokenbench-v2--`, from `results/results_all.json`.
+- Taken from it: the measured numbers in every file here whose name starts with `tokenbench-2026-10--`, from `results/results_all.json`.
 - Not from that folder: the model, effort level and plugin setup, which are facts from `harness/agents/`; the run dates, limits and dropped runs, which we summarise from `README.md` and `METHODOLOGY.md`; and full commits and `subject.version`, which we checked in each plugin's repo. No code is copied.
 - Changed: we selected two of the four tools, turned percentages into ratios and rates, worked out the pass-rate differences, and used our own layout. The `notes` are ours. dudcheck's verdicts are calculated from the numbers. They aren't the study's, and TokenBench doesn't endorse dudcheck.
 

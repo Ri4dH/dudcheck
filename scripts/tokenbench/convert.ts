@@ -24,7 +24,7 @@ import {
   type PassRow,
   type Results,
 } from "./source.js";
-import { REPEATED_CONTROL_RUNS, type ToolFacts } from "./tool-facts.js";
+import { REPEATED_CONTROL_COST, REPEATED_CONTROL_RUNS, type ToolFacts } from "./tool-facts.js";
 
 export interface StudyInput {
   /** The parsed `results/results_all.json`. */
@@ -89,11 +89,11 @@ const passNote = (tool: Arm, control: Arm) =>
   `${String(control.cost.successes)} of ${String(control.cost.graded_runs)} without. ` +
   "A chain fails if a single test does.";
 
-const repeatedNote = (runs: number) =>
+const repeatedNote = (runs: number, cost: number) =>
   "In the long tasks, the study first dropped and repeated finished runs that left a program running " +
   `in the background: ${String(runs)} with this plugin and ${String(REPEATED_CONTROL_RUNS)} without. ` +
-  "It later kept such runs. It doesn't say whether the dropped ones passed, and their cost isn't in " +
-  "the results.";
+  `They cost $${cost.toFixed(2)} and $${REPEATED_CONTROL_COST.toFixed(2)}, which isn't in the results. ` +
+  "It later kept such runs. It doesn't say whether the dropped ones passed.";
 
 function parse<T>(label: string, schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value);
@@ -239,7 +239,7 @@ export function convertStudy({ results, agents, facts }: StudyInput): ImportedSt
         NOTES.weights,
         NOTES.skills,
         ...own.notes,
-        repeatedNote(own.repeatedRuns),
+        repeatedNote(own.repeatedRuns, own.repeatedCost),
         NOTES.cost,
         NOTES.limits,
         NOTES.source,

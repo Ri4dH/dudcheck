@@ -56,6 +56,8 @@ export const PLUGIN_FACTS: Readonly<Record<string, PluginFacts>> = {
     notes: [
       // `tool_uses` in results.jsonl has no ctx_ tool in any of the 12 runs. The tokens are in REPORT.md.
       "Claude never used the plugin's own tools in these 12 runs. The result only shows the effect of its instructions, hooks and tool descriptions, which added about 14,500 tokens to the first prompt. Its main purpose, keeping large outputs out of the conversation, wasn't put to use.",
+      // cost_change_pct per task in summary.csv: +207%, -15%, -32% and -8%.
+      "Almost all of the increase in reported cost comes from one task. The study puts it down largely to the order of the runs.",
     ],
   },
   ponytail: {
@@ -70,8 +72,10 @@ export const PLUGIN_FACTS: Readonly<Record<string, PluginFacts>> = {
       "https://github.com/DietrichGebert/ponytail/blob/16352ac229eb08a9598dcae48fe9f2b342567d86/README.md",
     ],
     notes: [
+      // REPORT.md: 18%, 21% and 38% on the three tasks, 2% on the bug fix.
+      "The study concludes that ponytail saved money on the three tasks with more code to write (18% to 38%), but hardly any on a small bug fix (2%).",
       // "Kvalita" in REPORT.md, and review_correctness in summary.csv: 4.13 with, 4.08 without.
-      "Another model also reviewed the code. Its average score for correctness was about the same with and without the plugin, but in one run with the plugin it found a bug that the tests had missed.",
+      "Another model also reviewed the code. Its average score for correctness was about the same with and without the plugin. On the hardest task it was lower with the plugin (median 3.5 against 4), and in one run with the plugin it found a bug that the tests had missed.",
     ],
   },
 };

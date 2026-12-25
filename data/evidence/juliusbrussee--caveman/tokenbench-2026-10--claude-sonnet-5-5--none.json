@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "pluginId": "dietrichgebert--ponytail",
+  "pluginId": "juliusbrussee--caveman",
   "study": {
-    "id": "tokenbench-v2",
+    "id": "tokenbench-2026-10",
     "title": "TokenBench",
     "url": "https://github.com/tokenbench-app/TokenBench",
     "sourceFile": "results/results_all.json",
@@ -12,8 +12,8 @@
     "relationship": "independent"
   },
   "subject": {
-    "commit": "16352ac229eb08a9598dcae48fe9f2b342567d86",
-    "version": "5.3.2"
+    "commit": "1f951fb4ad40ba63302c6e7f987147e034d599d9",
+    "version": "4.0.1"
   },
   "setup": {
     "agent": "claude-code",
@@ -30,24 +30,27 @@
     "runsComparator": 142
   },
   "cost": {
-    "ratio": 0.817,
+    "ratio": 1.077,
     "ci95": [
-      0.782,
-      0.857
+      0.956,
+      1.231
     ]
   },
   "pass": {
-    "plugin": 0.776,
+    "plugin": 0.801,
     "comparator": 0.811,
-    "diffPp": -3.5,
+    "diffPp": -1,
     "ciPp95": null
   },
   "notes": [
-    "The study gives no interval for pass rate and didn't test the difference, so a lower pass rate with the plugin can't be ruled out. Without the equal weights, 122 of 142 runs passed with it, 124 of 142 without. A chain fails if a single test does.",
-    "By task set, with the plugin against without. Short tasks: cost -9.0%, 89.1% passed against 88.2%. Chains: cost -29.6%, 76.9% passed against 88.5%. Long tasks: cost -16.1%, 66.7% passed against 66.7%.",
+    "The study gives no interval for pass rate and didn't test the difference, so a lower pass rate with the plugin can't be ruled out. Without the equal weights, 124 of 142 runs passed with it, 124 of 142 without. A chain fails if a single test does.",
+    "By task set, with the plugin against without. Short tasks: cost +7.1%, 89.1% passed against 88.2%. Chains: cost -9.3%, 84.6% passed against 88.5%. Long tasks: cost +25.5%, 66.7% passed against 66.7%.",
     "The cost ratio and pass rates are averages of three task sets that count equally: 55 short tasks, 13 chains of linked issues and 3 long tasks. So the 3 long tasks, with 6 runs per arm, decide a third of the result.",
     "The study switched off all skills and slash commands, with and without the plugin. The rules the plugin adds by itself at the start of a session did load. Its commands and the descriptions of its skills didn't, so the cost in normal use may differ.",
-    "In the long tasks, the study first dropped and repeated finished runs that left a program running in the background: 8 with this plugin and 1 without. It later kept such runs. It doesn't say whether the dropped ones passed, and their cost isn't in the results.",
+    "Caveman starts switched off in scripted sessions (claude -p), which this study used. The study switched it on with the documented setting CAVEMAN_DEFAULT_MODE=caveman.",
+    "Only the Claude Code plugin was tested. Caveman's README puts another install first, which adds more parts. Those weren't tested.",
+    "The tested commit is newer than the 4.0.1 release, although its manifest still says 4.0.1.",
+    "In the long tasks, the study first dropped and repeated finished runs that left a program running in the background: 3 with this plugin and 1 without. They cost $45.21 and $21.37, which isn't in the results. It later kept such runs. It doesn't say whether the dropped ones passed.",
     "Costs are what Claude Code reported for each run, which it estimates from token counts.",
     "The intervals aren't adjusted for testing four tools. Tests ran on one Windows 10 computer, with web search and web fetch off.",
     "The study calls itself independent but doesn't name who runs it. We found no link to a tested plugin or a rival. Its hidden tests and raw logs aren't public. Its table of single runs is, and gives the same results."

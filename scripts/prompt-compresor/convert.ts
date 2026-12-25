@@ -35,7 +35,7 @@ const CONTROL = "baseline";
 
 // From REPORT.md, sections "Metodika" and "Omezení", and section 2 of docs/cc-token-bench-zadani.md.
 const NOTES = [
-  "The 4 tasks, run 3 times each, all come from one private TypeScript project. The study calls itself indicative and gives no intervals. It can't settle whether the plugin saves money.",
+  "The 4 tasks, run 3 times each, all come from one private TypeScript project. The study calls itself indicative and gives no intervals. By our rules that is too little for a clear verdict.",
   "Every run passed in both arms, so the pass rates can't show a difference. The study changed one task's hidden tests after the first runs, then checked every run of that task with the final version.",
   "Every run, with and without the plugin, also had a few of the tester's own claude.ai skills available. The study says that none was used.",
 ];

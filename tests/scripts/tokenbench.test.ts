@@ -76,6 +76,7 @@ const fixture = () => ({
       pluginDir: "<PLUGIN_CACHE>/alpha/alpha/1.0.0",
       env: { ALPHA_MODE: "on" },
       repeatedRuns: 3,
+      repeatedCost: 30,
       confirmedFrom: [`https://github.com/Alpha-Owner/alpha/blob/${"a".repeat(40)}/README.md`],
       notes: ["A note about alpha."],
     },

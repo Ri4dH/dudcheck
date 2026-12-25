@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /** `main` on 2026-12-24. The repo has no tags; its first commit is titled "TokenBench V2". */
 export const SOURCE_COMMIT = "e2b92250d0dfb5059e58ef978972867f38326887";
-export const STUDY_ID = "tokenbench-v2";
+export const STUDY_ID = "tokenbench-2026-10";
 export const STUDY_REPO = "https://github.com/tokenbench-app/TokenBench";
 /** The day the last run ended, from METHODOLOGY.md. The last run in results/runs.csv agrees. */
 export const LAST_RUN_DATE = "2026-10-29";

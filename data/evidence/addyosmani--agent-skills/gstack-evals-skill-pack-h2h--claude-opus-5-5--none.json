@@ -46,10 +46,10 @@
     "The study started every bug and security task with /agent-skills:test, and every feature with /agent-skills:spec, then /agent-skills:build auto. The plugin's skills can also start by themselves. That wasn't tested, and may cost less or more.",
     "The study found the plugin's full steps, such as a failing test before the fix, in 28 of the 100 ordinary tasks and 19 of the 60 security fixes. It therefore says the plugin wasn't used as designed and draws no conclusion about it. It also says that its count may be far too low.",
     "The study also installed the Chrome DevTools MCP server, which one of the plugin's skills asks for. The plugin doesn't install it by itself.",
-    "The study publishes no interval for cost, so there's no telling if the difference is more than chance. Our ratio divides its average costs per task: $0.504 with the plugin and $0.385 without, at list prices. The study's own measure is the cost per solved task: $0.826 and $0.631.",
+    "The study publishes no interval for cost, so cost doesn't count towards our verdict. The costs cover all 100 tasks, including the one that couldn't be scored. Our ratio divides its average costs per task: $0.504 with the plugin and $0.385 without, at list prices. The study's own measure is the cost per solved task: $0.826 and $0.631.",
     "Not in the figures above: the study also ran 60 security fixes, once each. 50.0% passed with the plugin and 48.3% without, a difference of +1.7 points [-5.6, +8.6]. The average cost was $0.346 with it and $0.203 without.",
     "The study's authors make gstack, which competes with this plugin. Their main question was how gstack compares with each plugin and with none. This comparison was a secondary one, and its interval isn't adjusted for testing several plugins.",
     "Tasks were 90 bugs and 10 features from open-source projects, each run once, none of them in Python. One task isn't in the pass rates, because its run without a plugin couldn't be scored.",
-    "In every arm, Claude Code's bundled skills and web access were off, its todo tools were on, and the projects' own CLAUDE.md and .claude files were removed. Nobody was there to answer questions; a scripted reply gave approval. The study states no effort level."
+    "In every arm, Claude Code's bundled skills and web access were off, its todo tools (off by default with this model) were switched on, and the projects' own CLAUDE.md and .claude files were removed. Nobody was there to answer questions; a scripted reply gave approval. The study states no effort level."
   ]
 }
